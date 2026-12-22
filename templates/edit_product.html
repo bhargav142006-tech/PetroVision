@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Product | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* MAIN PAGE */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .manufacturing-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* PAGE HEADER */
+
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .market-page-header {
+            margin-bottom: 28px;
+        }
+
+        .market-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .market-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* INTRODUCTION */
+
+        .manufacturing-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .manufacturing-intro-content {
+            max-width: 750px;
+        }
+
+        .manufacturing-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .manufacturing-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .manufacturing-intro-icon {
+            font-size: 75px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* SECTION */
+
+        .manufacturing-section {
+            margin-bottom: 45px;
+        }
+
+        .manufacturing-section-heading {
+            margin-bottom: 23px;
+        }
+
+        .manufacturing-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .manufacturing-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* EDIT FORM CARD */
+
+        .edit-product-card {
+            max-width: 1000px;
+            padding: 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .edit-product-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-heading h3 {
+            color: var(--text-main);
+            font-size: 19px;
+            margin: 10px 0;
+        }
+
+        .form-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* FORM GRID */
+
+        .product-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .required-mark {
+            color: var(--gold, #d6ad65);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px 15px;
+            color: var(--text-main);
+            background: #0b1727;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        .form-group input {
+            min-height: 47px;
+        }
+
+        .form-group textarea {
+            min-height: 125px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32, 198, 200, 0.12);
+        }
+
+        /* FORM ACTIONS */
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 14px;
+            margin-top: 8px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .update-btn,
+        .cancel-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 46px;
+            padding: 12px 22px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .update-btn {
+            background: var(--primary);
+            color: #07131e;
+            border: none;
+        }
+
+        .update-btn:hover {
+            background: #48dddd;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(32, 198, 200, 0.2);
+        }
+
+        .cancel-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .cancel-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .manufacturing-page {
+                padding: 18px;
+            }
+
+            .manufacturing-intro {
+                padding: 23px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 55px;
+            }
+
+            .market-page-header h1 {
+                font-size: 25px;
+            }
+
+            .edit-product-card {
+                padding: 22px;
+            }
+
+            .product-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width,
+            .form-actions {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .manufacturing-page {
+                padding: 14px;
+            }
+
+            .manufacturing-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .manufacturing-intro h2 {
+                font-size: 21px;
+            }
+
+            .market-page-header h1 {
+                font-size: 22px;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .update-btn,
+            .cancel-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION -->
+
+<nav class="top-navigation">
+
+    <div class="nav-brand">
+        <h2>🛢 PetroVision</h2>
+        <p>INTELLIGENCE PLATFORM</p>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+
+        <a href="{{ url_for('show_products') }}" class="active">
+            ▣ Products
+        </a>
+
+        <a href="{{ url_for('product_comparison') }}">
+            ⇄ Product Comparison
+        </a>
+
+        <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
+
+        <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+
+        <a href="{{ url_for('global_market') }}">◎ Global Market</a>
+
+        <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+
+        <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+
+        <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+
+        <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="notification-link">
+            🔔
+            {% if unread_notification_count is defined and unread_notification_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        {% if session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+
+    </div>
+
+    <div class="nav-account">
+
+        <div class="user-avatar">
+            {{ session.get('user_name', 'U')[0]|upper }}
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main manufacturing-page">
+
+    <div class="process-topbar">
+
+        <span class="dashboard-breadcrumb">
+            <a href="{{ url_for('home') }}">PETROVISION</a>
+            /
+            <a href="{{ url_for('show_products') }}">PRODUCTS</a>
+            / EDIT PRODUCT
+        </span>
+
+    </div>
+
+
+    <!-- PAGE HEADER -->
+
+    <header class="market-page-header">
+
+        <span class="page-label">
+            PRODUCT MANAGEMENT
+        </span>
+
+        <h1>Edit Petroleum Product</h1>
+
+        <p>
+            Update product information, raw materials,
+            manufacturing processes and industrial applications.
+            Review the existing details before saving your changes.
+        </p>
+
+    </header>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="manufacturing-intro">
+
+        <div class="manufacturing-intro-content">
+
+            <span class="page-label">
+                PRODUCT MANAGEMENT
+            </span>
+
+            <h2>Update Product Information</h2>
+
+            <p>
+                Modify the existing petroleum product details below.
+                Keep product information accurate to maintain reliable
+                product records in the PetroVision database.
+            </p>
+
+        </div>
+
+        <div class="manufacturing-intro-icon">
+            ✏️
+        </div>
+
+    </section>
+
+
+    <!-- EDIT PRODUCT SECTION -->
+
+    <section class="manufacturing-section">
+
+        <div class="manufacturing-section-heading">
+
+            <span class="page-label">
+                PRODUCT DETAILS
+            </span>
+
+            <h2>Product Information</h2>
+
+            <p>
+                Review and edit the existing product details.
+                Fields marked with * are required.
+            </p>
+
+        </div>
+
+
+        <div class="edit-product-card">
+
+            <div class="form-heading">
+
+                <span class="page-label">
+                    EDIT PRODUCT
+                </span>
+
+                <h3>Update Product Details</h3>
+
+                <p>
+                    Make the required changes and select Update Product
+                    to save your information.
+                </p>
+
+            </div>
+
+
+            <!-- PRODUCT EDIT FORM -->
+
+            <form method="POST"
+                  action="{{ url_for('edit_product', product_id=product.id) }}"
+                  class="product-form">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                {% endif %}
+
+
+                <!-- PRODUCT NAME -->
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Product Name
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ product.name }}"
+                        maxlength="150"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+
+                <div class="form-group">
+
+                    <label for="category">
+                        Category
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="category"
+                        name="category"
+                        value="{{ product.category }}"
+                        maxlength="100"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- RAW MATERIAL -->
+
+                <div class="form-group full-width">
+
+                    <label for="raw_material">
+                        Raw Material
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <textarea
+                        id="raw_material"
+                        name="raw_material"
+                        required
+                    >{{ product.raw_material }}</textarea>
+
+                </div>
+
+
+                <!-- MANUFACTURING PROCESS -->
+
+                <div class="form-group full-width">
+
+                    <label for="process">
+                        Manufacturing Process
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <textarea
+                        id="process"
+                        name="process"
+                        required
+                    >{{ product.manufacturing_process }}</textarea>
+
+                </div>
+
+
+                <!-- APPLICATIONS -->
+
+                <div class="form-group full-width">
+
+                    <label for="uses">
+                        Applications
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <textarea
+                        id="uses"
+                        name="uses"
+                        required
+                    >{{ product.applications }}</textarea>
+
+                </div>
+
+
+                <!-- FORM ACTIONS -->
+
+                <div class="form-actions">
+
+                    <a href="{{ url_for('show_products') }}"
+                       class="cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="update-btn">
+                        Update Product →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="page-footer">
+
+        <p>
+            © 2026 PetroVision | Petroleum Intelligence Platform
+        </p>
+
+        <span>
+            Product Management • Petroleum Products • Product Information
+        </span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

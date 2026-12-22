@@ -1,0 +1,1130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manufacturing Process | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* MAIN PAGE */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .manufacturing-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* PAGE HEADER */
+
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .market-page-header {
+            margin-bottom: 28px;
+        }
+
+        .market-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .market-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* INTRODUCTION */
+
+        .manufacturing-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .manufacturing-intro-content {
+            max-width: 750px;
+        }
+
+        .manufacturing-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .manufacturing-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .manufacturing-intro-icon {
+            font-size: 75px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* SECTION HEADINGS */
+
+        .manufacturing-section {
+            margin-bottom: 45px;
+        }
+
+        .manufacturing-section-heading {
+            margin-bottom: 23px;
+        }
+
+        .manufacturing-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .manufacturing-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* PROCESS GRID */
+
+        .premium-manufacturing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .manufacturing-product-card {
+            padding: 23px;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .manufacturing-product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .manufacturing-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .manufacturing-icon {
+            font-size: 32px;
+        }
+
+        .manufacturing-category {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.08);
+            border: 1px solid rgba(32, 198, 200, 0.18);
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+        }
+
+        .manufacturing-product-card h3 {
+            color: var(--text-main);
+            font-size: 19px;
+            margin: 0 0 10px;
+        }
+
+        .manufacturing-description {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 65px;
+            margin-bottom: 20px;
+        }
+
+        .manufacturing-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 13px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .manufacturing-detail span {
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .manufacturing-detail strong {
+            color: var(--text-main);
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* PROCESS FLOW */
+
+        .process-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .process-flow-step {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            color: var(--text-main);
+            background: rgba(32, 198, 200, 0.06);
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .process-flow-arrow {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* INFORMATION PANEL */
+
+        .assessment-panel {
+            padding: 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .assessment-panel h3 {
+            color: var(--text-main);
+            font-size: 19px;
+            margin: 0 0 14px;
+        }
+
+        .assessment-panel p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+
+            .premium-manufacturing-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .manufacturing-page {
+                padding: 18px;
+            }
+
+            .manufacturing-intro {
+                padding: 23px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 55px;
+            }
+
+            .market-page-header h1 {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .manufacturing-page {
+                padding: 14px;
+            }
+
+            .premium-manufacturing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .manufacturing-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .manufacturing-intro h2 {
+                font-size: 21px;
+            }
+
+            .market-page-header h1 {
+                font-size: 22px;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+
+            .process-flow {
+                flex-direction: column;
+            }
+
+            .process-flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+
+    <nav class="top-navigation">
+
+        <div class="nav-brand">
+            <h2>🛢 PetroVision</h2>
+            <p>INTELLIGENCE PLATFORM</p>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+
+            <a href="{{ url_for('show_products') }}">▣ Products</a>
+
+            <a href="{{ url_for('product_comparison') }}">
+                ⇄ Product Comparison
+            </a>
+
+            <a href="{{ url_for('manufacturing_process') }}"
+               class="active">⚙ Manufacturing</a>
+
+            <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+
+            <a href="{{ url_for('global_market') }}">◎ Global Market</a>
+
+            <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+
+            <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+
+            <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+
+            <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
+
+            <a href="{{ url_for('notifications') }}"
+               class="notification-link">
+                🔔
+                {% if unread_notification_count is defined and unread_notification_count > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_notification_count }}
+                    </span>
+                {% endif %}
+            </a>
+
+            {% if session.get('user_role') == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% endif %}
+
+        </div>
+
+        <div class="nav-account">
+
+            <div class="user-avatar">
+                {{ session.get('user_name', 'U')[0]|upper }}
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}"
+                  class="logout-form">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                {% endif %}
+
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main manufacturing-page">
+
+        <div class="process-topbar">
+
+            <span class="dashboard-breadcrumb">
+                PETROVISION / MANUFACTURING PROCESS
+            </span>
+
+        </div>
+
+
+        <!-- PAGE HEADER -->
+
+        <header class="market-page-header">
+
+            <span class="page-label">
+                PETROLEUM PRODUCTION
+            </span>
+
+            <h1>Petroleum Manufacturing Process</h1>
+
+            <p>
+                Understand how crude oil is transformed into useful
+                petroleum products through extraction, transportation,
+                refining, treatment and final product manufacturing.
+            </p>
+
+        </header>
+
+
+        <!-- INTRODUCTION -->
+
+        <section class="manufacturing-intro">
+
+            <div class="manufacturing-intro-content">
+
+                <span class="page-label">
+                    INDUSTRIAL PROCESSING
+                </span>
+
+                <h2>From Crude Oil to Finished Products</h2>
+
+                <p>
+                    Petroleum manufacturing involves several industrial
+                    operations that convert crude oil into fuels,
+                    petrochemicals, plastics, synthetic materials and
+                    other useful products. Each stage plays an important
+                    role in producing materials used in transportation,
+                    construction, manufacturing and everyday life.
+                </p>
+
+            </div>
+
+            <div class="manufacturing-intro-icon">
+                🏭
+            </div>
+
+        </section>
+
+
+        <!-- MANUFACTURING STAGES -->
+
+        <section class="manufacturing-section">
+
+            <div class="manufacturing-section-heading">
+
+                <span class="page-label">
+                    PRODUCTION STAGES
+                </span>
+
+                <h2>Petroleum Manufacturing Stages</h2>
+
+                <p>
+                    Explore the major stages involved in petroleum
+                    production and refining.
+                </p>
+
+            </div>
+
+
+            <div class="premium-manufacturing-grid">
+
+
+                <!-- STAGE 1 -->
+
+                <div class="manufacturing-product-card">
+
+                    <div class="manufacturing-card-top">
+
+                        <span class="manufacturing-icon">🛢️</span>
+
+                        <span class="manufacturing-category">
+                            STAGE 01
+                        </span>
+
+                    </div>
+
+                    <h3>Crude Oil Extraction</h3>
+
+                    <p class="manufacturing-description">
+                        Crude oil is extracted from underground and
+                        offshore reservoirs using drilling and
+                        production equipment.
+                    </p>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Input Material</span>
+
+                        <strong>
+                            Underground petroleum reservoirs
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Main Operation</span>
+
+                        <strong>
+                            Drilling, pumping and oil recovery
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Output</span>
+
+                        <strong>
+                            Raw crude oil
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STAGE 2 -->
+
+                <div class="manufacturing-product-card">
+
+                    <div class="manufacturing-card-top">
+
+                        <span class="manufacturing-icon">🚢</span>
+
+                        <span class="manufacturing-category">
+                            STAGE 02
+                        </span>
+
+                    </div>
+
+                    <h3>Transportation and Storage</h3>
+
+                    <p class="manufacturing-description">
+                        Extracted crude oil is transported to refineries
+                        through pipelines, tankers and other transport
+                        systems before processing.
+                    </p>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Input Material</span>
+
+                        <strong>
+                            Extracted crude oil
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Main Operation</span>
+
+                        <strong>
+                            Pipeline transport and storage
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Output</span>
+
+                        <strong>
+                            Crude oil supplied to refineries
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STAGE 3 -->
+
+                <div class="manufacturing-product-card">
+
+                    <div class="manufacturing-card-top">
+
+                        <span class="manufacturing-icon">🏭</span>
+
+                        <span class="manufacturing-category">
+                            STAGE 03
+                        </span>
+
+                    </div>
+
+                    <h3>Crude Oil Distillation</h3>
+
+                    <p class="manufacturing-description">
+                        Crude oil is heated and separated into different
+                        fractions according to their boiling point
+                        using atmospheric and vacuum distillation.
+                    </p>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Input Material</span>
+
+                        <strong>
+                            Crude oil
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Main Operation</span>
+
+                        <strong>
+                            Atmospheric and vacuum distillation
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Output</span>
+
+                        <strong>
+                            LPG, naphtha, kerosene, diesel fractions
+                            and heavier residues
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STAGE 4 -->
+
+                <div class="manufacturing-product-card">
+
+                    <div class="manufacturing-card-top">
+
+                        <span class="manufacturing-icon">⚙️</span>
+
+                        <span class="manufacturing-category">
+                            STAGE 04
+                        </span>
+
+                    </div>
+
+                    <h3>Conversion and Cracking</h3>
+
+                    <p class="manufacturing-description">
+                        Heavy petroleum fractions are converted into
+                        lighter and more valuable products through
+                        cracking and other refinery processes.
+                    </p>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Input Material</span>
+
+                        <strong>
+                            Heavy petroleum fractions
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Main Operation</span>
+
+                        <strong>
+                            Catalytic cracking and hydrocracking
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Output</span>
+
+                        <strong>
+                            Petrol components, diesel components
+                            and petrochemical feedstocks
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STAGE 5 -->
+
+                <div class="manufacturing-product-card">
+
+                    <div class="manufacturing-card-top">
+
+                        <span class="manufacturing-icon">🧪</span>
+
+                        <span class="manufacturing-category">
+                            STAGE 05
+                        </span>
+
+                    </div>
+
+                    <h3>Treatment and Purification</h3>
+
+                    <p class="manufacturing-description">
+                        Petroleum fractions are treated to remove
+                        unwanted substances and improve product
+                        quality and performance.
+                    </p>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Input Material</span>
+
+                        <strong>
+                            Refined petroleum fractions
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Main Operation</span>
+
+                        <strong>
+                            Desulfurization and purification
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Output</span>
+
+                        <strong>
+                            Treated petroleum products
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STAGE 6 -->
+
+                <div class="manufacturing-product-card">
+
+                    <div class="manufacturing-card-top">
+
+                        <span class="manufacturing-icon">⛽</span>
+
+                        <span class="manufacturing-category">
+                            STAGE 06
+                        </span>
+
+                    </div>
+
+                    <h3>Final Petroleum Products</h3>
+
+                    <p class="manufacturing-description">
+                        Processed petroleum materials are blended,
+                        tested and prepared for distribution to
+                        industries and consumers.
+                    </p>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Input Material</span>
+
+                        <strong>
+                            Treated petroleum fractions
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Main Operation</span>
+
+                        <strong>
+                            Blending, quality testing and packaging
+                        </strong>
+
+                    </div>
+
+                    <div class="manufacturing-detail">
+
+                        <span>Output</span>
+
+                        <strong>
+                            Petrol, diesel, LPG, bitumen, waxes
+                            and other petroleum products
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROCESS FLOW -->
+
+        <section class="manufacturing-section">
+
+            <div class="manufacturing-section-heading">
+
+                <span class="page-label">
+                    PROCESS WORKFLOW
+                </span>
+
+                <h2>Petroleum Production Flow</h2>
+
+                <p>
+                    A simplified overview of the journey from crude oil
+                    extraction to finished petroleum products.
+                </p>
+
+            </div>
+
+
+            <div class="process-flow">
+
+                <div class="process-flow-step">
+                    1. Extraction
+                </div>
+
+                <span class="process-flow-arrow">→</span>
+
+                <div class="process-flow-step">
+                    2. Transportation
+                </div>
+
+                <span class="process-flow-arrow">→</span>
+
+                <div class="process-flow-step">
+                    3. Distillation
+                </div>
+
+                <span class="process-flow-arrow">→</span>
+
+                <div class="process-flow-step">
+                    4. Conversion
+                </div>
+
+                <span class="process-flow-arrow">→</span>
+
+                <div class="process-flow-step">
+                    5. Treatment
+                </div>
+
+                <span class="process-flow-arrow">→</span>
+
+                <div class="process-flow-step">
+                    6. Final Products
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FINAL INFORMATION -->
+
+        <section class="manufacturing-section">
+
+            <div class="manufacturing-section-heading">
+
+                <span class="page-label">
+                    INDUSTRY APPLICATIONS
+                </span>
+
+                <h2>Products Obtained from Petroleum Processing</h2>
+
+                <p>
+                    Petroleum refining and petrochemical operations
+                    produce materials used across multiple industries.
+                </p>
+
+            </div>
+
+
+            <div class="assessment-panel">
+
+                <h3>Major Petroleum Product Categories</h3>
+
+                <p>
+                    <strong>Fuel:</strong>
+                    Petrol, diesel, LPG, kerosene and aviation fuel.
+                    <br><br>
+
+                    <strong>Petrochemicals:</strong>
+                    Ethylene, propylene and other chemical feedstocks.
+                    <br><br>
+
+                    <strong>Plastics:</strong>
+                    Polyethylene, polypropylene and PVC.
+                    <br><br>
+
+                    <strong>Synthetic Materials:</strong>
+                    Synthetic rubber, polyester and other polymer-based
+                    materials.
+                    <br><br>
+
+                    <strong>Industrial Products:</strong>
+                    Bitumen, lubricants, paraffin wax and petroleum coke.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="page-footer">
+
+            <p>
+                © 2026 PetroVision | Petroleum Intelligence Platform
+            </p>
+
+            <span>
+                Manufacturing Process • Petroleum Refining •
+                Industrial Production
+            </span>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

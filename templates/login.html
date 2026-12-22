@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+
+            background:
+                radial-gradient(circle at 10% 10%, rgba(32,198,200,0.14), transparent 35%),
+                radial-gradient(circle at 90% 90%, rgba(59,130,246,0.12), transparent 35%),
+                linear-gradient(135deg, #080f1c, #101d30);
+
+            font-family: inherit;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* BRAND */
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 38px;
+
+            background: rgba(32,198,200,0.10);
+            border: 1px solid rgba(32,198,200,0.25);
+            border-radius: 20px;
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .auth-brand h1 {
+            color: var(--text-main);
+            font-size: 30px;
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .auth-brand h1 span {
+            color: var(--primary);
+        }
+
+        .auth-brand p {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* LOGIN CARD */
+        .auth-container {
+            padding: 38px;
+
+            background: linear-gradient(
+                145deg,
+                rgba(17,30,48,0.96),
+                rgba(20,44,60,0.92)
+            );
+
+            backdrop-filter: blur(18px);
+
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+
+            box-shadow: 0 25px 65px rgba(0,0,0,0.38);
+
+            transition: 0.3s ease;
+        }
+
+        .auth-container:hover {
+            border-color: rgba(32,198,200,0.35);
+            box-shadow: 0 28px 70px rgba(0,0,0,0.42);
+        }
+
+        .auth-container h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 0 0 10px;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        /* FLASH MESSAGES */
+        .message {
+            padding: 13px;
+            margin-bottom: 20px;
+
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 9px;
+
+            background: rgba(239,68,68,0.10);
+            color: #f87171;
+
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* FORM */
+        .auth-field {
+            margin-bottom: 22px;
+        }
+
+        .auth-field label {
+            display: block;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .auth-input-wrapper {
+            position: relative;
+        }
+
+        .auth-field input {
+            width: 100%;
+            padding: 14px 15px;
+
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+
+            color: var(--text-main);
+            font-size: 14px;
+
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        .auth-field input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32,198,200,0.10);
+        }
+
+        .auth-field input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .auth-field input.password-input {
+            padding-right: 65px;
+        }
+
+        /* PASSWORD TOGGLE */
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+
+            border: none;
+            background: transparent;
+
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            color: #67e8f9;
+        }
+
+        /* LOGIN BUTTON */
+        .auth-submit {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+
+            background: linear-gradient(120deg, var(--primary), #3b82f6);
+
+            color: #07111d;
+            border: none;
+            border-radius: 10px;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .auth-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(32,198,200,0.22);
+        }
+
+        .auth-submit:active {
+            transform: translateY(0);
+        }
+
+        /* REGISTER LINK */
+        .register-text {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 27px;
+            margin-bottom: 0;
+        }
+
+        .register-text a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+        .auth-footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 25px;
+            line-height: 1.7;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 520px) {
+            body {
+                padding: 18px;
+            }
+
+            .auth-container {
+                padding: 28px 22px;
+            }
+
+            .auth-brand h1 {
+                font-size: 25px;
+            }
+
+            .brand-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-wrapper">
+
+    <!-- BRAND -->
+    <div class="auth-brand">
+
+        <div class="brand-icon">🛢️</div>
+
+        <h1>Petro<span>Vision</span></h1>
+
+        <p>Petroleum Market Intelligence Platform</p>
+
+    </div>
+
+    <!-- LOGIN CARD -->
+    <div class="auth-container">
+
+        <h2>Welcome Back</h2>
+
+        <div class="auth-subtitle">
+            Sign in to access your PetroVision dashboard and explore petroleum market intelligence.
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- LOGIN FORM -->
+        <form method="POST" action="{{ url_for('login') }}">
+
+            {% if csrf_token is defined %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% endif %}
+
+            <div class="auth-field">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+            <div class="auth-field">
+
+                <label for="password">Password</label>
+
+                <div class="auth-input-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="password-input"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="togglePassword"
+                        aria-label="Show password">
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Login to PetroVision →
+            </button>
+
+        </form>
+
+        <p class="register-text">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </p>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="auth-footer">
+        © 2026 PetroVision | Petroleum Market Intelligence
+        <br>
+        Turning Oil Market Data into Intelligence
+    </div>
+
+</div>
+
+<!-- PASSWORD VISIBILITY SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("togglePassword");
+
+    if (!passwordInput || !toggleButton) return;
+
+    toggleButton.addEventListener("click", function () {
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+        toggleButton.textContent = isPassword ? "Hide" : "Show";
+
+        toggleButton.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+
+    });
+
+});
+</script>
+
+</body>
+</html>

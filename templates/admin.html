@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | PetroVision</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        /* TOP NAVIGATION */
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand { flex-shrink: 0; }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .notification-link { position: relative; }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form { margin: 0; }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .logout-btn:hover { background: rgba(239, 68, 68, 0.18); }
+
+        /* MAIN PAGE */
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .admin-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* PAGE HEADER */
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .admin-page-header { margin-bottom: 28px; }
+
+        .admin-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .admin-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* INTRODUCTION */
+        .admin-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .admin-intro-content { max-width: 750px; }
+
+        .admin-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .admin-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .admin-welcome {
+            margin-top: 12px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .admin-intro-icon {
+            font-size: 75px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* FLASH MESSAGES */
+        .flash-message {
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .flash-success {
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.08);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .flash-danger,
+        .flash-error {
+            color: #f87171;
+            background: rgba(248, 113, 113, 0.08);
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        .flash-warning {
+            color: var(--gold);
+            background: rgba(234, 179, 8, 0.08);
+            border-color: rgba(234, 179, 8, 0.3);
+        }
+
+        .flash-info,
+        .flash-message-default {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.08);
+            border-color: rgba(32, 198, 200, 0.3);
+        }
+
+        /* SECTIONS */
+        .admin-section { margin-bottom: 45px; }
+
+        .admin-section-heading { margin-bottom: 23px; }
+
+        .admin-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .admin-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* STATISTICS */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .admin-card {
+            padding: 25px;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .card-icon { font-size: 32px; }
+
+        .card-category {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.08);
+            border: 1px solid rgba(32, 198, 200, 0.18);
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+        }
+
+        .admin-card h3 {
+            color: var(--primary);
+            font-size: 34px;
+            margin: 0 0 8px;
+        }
+
+        .admin-card p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .admin-card.admin-roles h3 { color: #22c55e; }
+        .admin-card.regular-users h3 { color: var(--gold); }
+
+        /* SEARCH */
+        .search-section {
+            padding: 22px;
+            margin-bottom: 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .search-section form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-section input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px 15px;
+            background: var(--bg-sidebar);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-section input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32, 198, 200, 0.1);
+        }
+
+        .search-btn,
+        .clear-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s ease;
+        }
+
+        .search-btn {
+            background: var(--primary);
+            color: #071521;
+            border: none;
+        }
+
+        .search-btn:hover { opacity: 0.85; }
+
+        .clear-btn {
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border-color);
+        }
+
+        .clear-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* USER TABLE */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .admin-table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 17px 15px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .admin-table th {
+            background: var(--bg-sidebar);
+            color: var(--primary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .admin-table td { color: var(--text-main); }
+
+        .admin-table tbody tr { transition: 0.2s ease; }
+
+        .admin-table tbody tr:hover { background: var(--bg-card-hover); }
+
+        .admin-table tbody tr:last-child td { border-bottom: none; }
+
+        /* ROLE BADGES */
+        .role-admin {
+            color: #22c55e !important;
+            font-weight: 700;
+        }
+
+        .role-user {
+            color: var(--gold) !important;
+            font-weight: 700;
+        }
+
+        /* TABLE ACTIONS */
+        .role-form,
+        .delete-form {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 3px;
+        }
+
+        .role-select {
+            padding: 9px;
+            background: var(--bg-sidebar);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .update-btn,
+        .delete-btn {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .update-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .update-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+        }
+
+        .current-admin {
+            display: inline-block;
+            padding: 9px 12px;
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .no-results {
+            padding: 35px 20px !important;
+            color: var(--text-muted) !important;
+            text-align: center !important;
+        }
+
+        /* FOOTER */
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links { justify-content: flex-start; }
+            .nav-account { align-self: flex-end; }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .admin-page { padding: 18px; }
+            .admin-intro { padding: 23px; }
+            .admin-intro-icon { font-size: 55px; }
+            .admin-page-header h1 { font-size: 25px; }
+            .search-section form { flex-direction: column; }
+
+            .search-section input,
+            .search-btn,
+            .clear-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .admin-page { padding: 14px; }
+
+            .admin-stats { grid-template-columns: 1fr; }
+
+            .admin-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .admin-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .admin-intro h2 { font-size: 21px; }
+            .admin-page-header h1 { font-size: 22px; }
+            .nav-account { align-self: flex-start; }
+            .dashboard-breadcrumb { font-size: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+    <nav class="top-navigation">
+
+        <div class="nav-brand">
+            <h2>🛢 PetroVision</h2>
+            <p>INTELLIGENCE PLATFORM</p>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+            <a href="{{ url_for('show_products') }}">▣ Products</a>
+            <a href="{{ url_for('product_comparison') }}">⇄ Product Comparison</a>
+            <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
+            <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+            <a href="{{ url_for('global_market') }}">◎ Global Market</a>
+            <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+            <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+            <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+            <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
+
+            <a href="{{ url_for('notifications') }}" class="notification-link">
+                🔔
+                {% set notification_count = unread_notification_count|default(0)|int %}
+                {% if notification_count > 0 %}
+                    <span class="notification-badge">{{ notification_count }}</span>
+                {% endif %}
+            </a>
+
+            {% if session.get('user_role') == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="active">Admin</a>
+            {% endif %}
+
+        </div>
+
+        <div class="nav-account">
+
+            <div class="user-avatar">
+                {{ session.get('user_name', 'U')[0]|upper }}
+            </div>
+
+            <form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+
+                <button type="submit" class="logout-btn">Logout</button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main admin-page">
+
+        <div class="process-topbar">
+            <span class="dashboard-breadcrumb">
+                PETROVISION / ADMIN CONTROL CENTER
+            </span>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <header class="admin-page-header">
+
+            <span class="page-label">PETROVISION ADMINISTRATION</span>
+
+            <h1>Admin Dashboard</h1>
+
+            <p>
+                Manage registered users, monitor account statistics,
+                and control user roles from one central administration panel.
+            </p>
+
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    ✓ {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- INTRODUCTION -->
+        <section class="admin-intro">
+
+            <div class="admin-intro-content">
+
+                <span class="page-label">ADMINISTRATION CENTER</span>
+
+                <h2>Platform Management</h2>
+
+                <p>
+                    Manage PetroVision accounts, monitor registered users,
+                    and maintain platform access through the administration
+                    dashboard.
+                </p>
+
+                <div class="admin-welcome">
+                    Welcome, {{ session.get('user_name', 'Admin') }}!
+                </div>
+
+            </div>
+
+            <div class="admin-intro-icon">🛡️</div>
+
+        </section>
+
+        <!-- USER STATISTICS -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <span class="page-label">PLATFORM OVERVIEW</span>
+
+                <h2>User Statistics</h2>
+
+                <p>
+                    Overview of registered PetroVision accounts and
+                    their assigned roles.
+                </p>
+            </div>
+            <div class="admin-stats">
+
+                <div class="admin-card">
+
+                    <div class="card-top">
+                        <span class="card-icon">👥</span>
+                        <span class="card-category">TOTAL USERS</span>
+                    </div>
+
+                    <h3>{{ total_users }}</h3>
+                    <p>Total Registered Users</p>
+
+                </div>
+
+                <div class="admin-card admin-roles">
+
+                    <div class="card-top">
+                        <span class="card-icon">🛡️</span>
+                        <span class="card-category">ADMIN ACCESS</span>
+                    </div>
+
+                    <h3>{{ total_admins }}</h3>
+                    <p>Administrators</p>
+
+                </div>
+
+                <div class="admin-card regular-users">
+
+                    <div class="card-top">
+                        <span class="card-icon">👤</span>
+                        <span class="card-category">USER ACCESS</span>
+                    </div>
+
+                    <h3>{{ total_regular_users }}</h3>
+                    <p>Regular Users</p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER MANAGEMENT -->
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+
+                <span class="page-label">ACCOUNT MANAGEMENT</span>
+
+                <h2>Registered Users</h2>
+
+                <p>
+                    Search registered accounts, manage user roles,
+                    and control user access to PetroVision.
+                </p>
+
+            </div>
+
+            <!-- SEARCH -->
+            <div class="search-section">
+
+                <form method="GET" action="{{ url_for('admin_dashboard') }}">
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search by name or email..."
+                        value="{{ search|default('') }}"
+                        maxlength="100"
+                        aria-label="Search users by name or email"
+                    >
+
+                    <button type="submit" class="search-btn">
+                        🔍 Search Users
+                    </button>
+
+                    <a href="{{ url_for('admin_dashboard') }}" class="clear-btn">
+                        Clear Search
+                    </a>
+
+                </form>
+
+            </div>
+
+            <!-- USERS TABLE -->
+            <div class="table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Registration Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                            <tr>
+
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.email }}</td>
+
+                                <td class="{% if user.role == 'admin' %}role-admin{% else %}role-user{% endif %}">
+                                    {{ user.role|upper }}
+                                </td>
+
+                                <td>{{ user.created_at }}</td>
+
+                                <td>
+
+                                    {% if user.id == session.get('user_id') %}
+
+                                        <span class="current-admin">
+                                            Current Admin
+                                        </span>
+
+                                    {% else %}
+
+                                        <!-- UPDATE USER ROLE -->
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('change_user_role', user_id=user.id) }}"
+                                            class="role-form"
+                                        >
+
+                                            {% if csrf_token is defined %}
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+                                            {% endif %}
+
+                                            <select
+                                                name="role"
+                                                class="role-select"
+                                                aria-label="Select role for {{ user.name }}"
+                                            >
+
+                                                <option value="user"
+                                                    {% if user.role == 'user' %}selected{% endif %}>
+                                                    User
+                                                </option>
+
+                                                <option value="admin"
+                                                    {% if user.role == 'admin' %}selected{% endif %}>
+                                                    Admin
+                                                </option>
+
+                                            </select>
+
+                                            <button type="submit" class="update-btn">
+                                                Update
+                                            </button>
+
+                                        </form>
+
+                                        <!-- DELETE USER -->
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('delete_user', user_id=user.id) }}"
+                                            class="delete-form"
+                                            onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');"
+                                        >
+
+                                            {% if csrf_token is defined %}
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+                                            {% endif %}
+
+                                            <button type="submit" class="delete-btn">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="6" class="no-results">
+                                    No matching users found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="page-footer">
+
+            <p>
+                © 2026 PetroVision | Petroleum Intelligence Platform
+            </p>
+
+            <span>
+                Administration • User Management • Platform Security
+            </span>
+
+        </footer>
+
+    </main>
+
+</body>
+</html>

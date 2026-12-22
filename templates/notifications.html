@@ -1,0 +1,952 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* MAIN PAGE */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .notification-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* PAGE HEADER */
+
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .notification-page-header {
+            margin-bottom: 28px;
+        }
+
+        .notification-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .notification-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* INTRODUCTION */
+
+        .notification-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .notification-intro-content {
+            max-width: 750px;
+        }
+
+        .notification-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .notification-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .notification-welcome {
+            margin-top: 12px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .notification-intro-icon {
+            font-size: 75px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* UNREAD SUMMARY */
+
+        .unread-summary {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .unread-count {
+            width: 78px;
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            background: rgba(32, 198, 200, 0.12);
+            color: var(--primary);
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .unread-label {
+            color: var(--text-muted);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-message {
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            background: rgba(32, 198, 200, 0.08);
+            border: 1px solid rgba(32, 198, 200, 0.3);
+            border-radius: 9px;
+            color: var(--primary);
+            font-size: 13px;
+        }
+
+        /* NOTIFICATION SECTION */
+
+        .notification-section {
+            margin-bottom: 45px;
+        }
+
+        .notification-section-heading {
+            margin-bottom: 23px;
+        }
+
+        .notification-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .notification-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* NOTIFICATION CARDS */
+
+        .notification-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .notification-card {
+            padding: 23px;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .notification-card.unread {
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification-card.read {
+            opacity: 0.82;
+        }
+
+        .notification-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .notification-card h3 {
+            color: var(--text-main);
+            font-size: 18px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-icon {
+            font-size: 30px;
+            flex-shrink: 0;
+        }
+
+        .notification-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .notification-type,
+        .notification-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .notification-type {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .status-unread {
+            background: rgba(32, 198, 200, 0.12);
+            color: var(--primary);
+        }
+
+        .status-read {
+            background: rgba(34, 197, 94, 0.12);
+            color: #22c55e;
+        }
+
+        .notification-message {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 13px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .notification-detail span {
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .notification-detail strong {
+            color: var(--text-main);
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* ACTION BUTTONS */
+
+        .notification-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .notification-actions form {
+            margin: 0;
+        }
+
+        .read-btn,
+        .delete-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .read-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .read-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 45px 25px;
+            text-align: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 18px;
+        }
+
+        .empty-state h3 {
+            color: var(--text-main);
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .notification-page {
+                padding: 18px;
+            }
+
+            .notification-intro {
+                padding: 23px;
+            }
+
+            .notification-intro-icon {
+                font-size: 55px;
+            }
+
+            .notification-page-header h1 {
+                font-size: 25px;
+            }
+
+            .notification-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .notification-page {
+                padding: 14px;
+            }
+
+            .notification-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .notification-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .notification-intro h2 {
+                font-size: 21px;
+            }
+
+            .notification-page-header h1 {
+                font-size: 22px;
+            }
+
+            .notification-card {
+                padding: 19px;
+            }
+
+            .notification-actions {
+                flex-direction: column;
+            }
+
+            .notification-actions form,
+            .read-btn,
+            .delete-btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION -->
+
+<nav class="top-navigation">
+
+    <div class="nav-brand">
+        <h2>🛢 PetroVision</h2>
+        <p>INTELLIGENCE PLATFORM</p>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+
+        <a href="{{ url_for('show_products') }}">▣ Products</a>
+
+        <a href="{{ url_for('product_comparison') }}">
+            ⇄ Product Comparison
+        </a>
+
+        <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
+
+        <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+
+        <a href="{{ url_for('global_market') }}">◎ Global Market</a>
+
+        <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+
+        <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+
+        <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+
+        <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="notification-link active">🔔
+            {% if unread_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_count }}
+                </span>
+            {% endif %}
+
+        </a>
+
+        {% if session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+
+    </div>
+
+    <div class="nav-account">
+
+        <div class="user-avatar">
+            {{ session.get('user_name', 'U')[0]|upper }}
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main notification-page">
+
+    <div class="process-topbar">
+
+        <span class="dashboard-breadcrumb">
+            PETROVISION / NOTIFICATIONS
+        </span>
+
+    </div>
+
+
+    <!-- PAGE HEADER -->
+
+    <header class="notification-page-header">
+
+        <span class="page-label">
+            PETROVISION NOTIFICATION CENTER
+        </span>
+
+        <h1>Notifications</h1>
+
+        <p>
+            Stay informed about your petroleum market activities,
+            important updates, and account notifications.
+            Review your latest notifications and manage your updates
+            from one place.
+        </p>
+
+    </header>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="flash-message">
+                ✓ {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="notification-intro">
+
+        <div class="notification-intro-content">
+
+            <span class="page-label">
+                NOTIFICATION OVERVIEW
+            </span>
+
+            <h2>Your Notifications</h2>
+
+            <p>
+                Review your latest updates and manage notifications
+                from your PetroVision platform. Keep track of important
+                information and account activities.
+            </p>
+
+            <div class="notification-welcome">
+                Welcome, {{ session.get('user_name', 'User') }}!
+            </div>
+
+        </div>
+
+        <div class="unread-summary">
+
+            <div class="unread-count">
+                {{ unread_count }}
+            </div>
+
+            <div class="unread-label">
+                Unread Notifications
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ALL NOTIFICATIONS -->
+
+    <section class="notification-section">
+
+        <div class="notification-section-heading">
+
+            <span class="page-label">
+                RECENT UPDATES
+            </span>
+
+            <h2>All Notifications</h2>
+
+            <p>
+                View your notifications, check their status,
+                mark unread notifications as read, or delete them.
+            </p>
+
+        </div>
+
+
+        <div class="notification-grid">
+
+            {% for notification in notifications %}
+
+                <div class="notification-card
+                    {% if notification.is_read %}read{% else %}unread{% endif %}">
+
+                    <!-- CARD HEADER -->
+
+                    <div class="notification-card-header">
+
+                        <h3>
+                            {{ notification.title }}
+                        </h3>
+
+                        <span class="notification-icon">
+                            🔔
+                        </span>
+
+                    </div>
+
+
+                    <!-- BADGES -->
+
+                    <div class="notification-badges">
+
+                        <span class="notification-type">
+                            {{ notification.notification_type }}
+                        </span>
+
+                        {% if notification.is_read %}
+
+                            <span class="notification-status status-read">
+                                ✓ Read
+                            </span>
+
+                        {% else %}
+
+                            <span class="notification-status status-unread">
+                                ● Unread
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- MESSAGE -->
+
+                    <p class="notification-message">
+                        {{ notification.message }}
+                    </p>
+
+
+                    <!-- DATE -->
+
+                    <div class="notification-detail">
+
+                        <span>Notification Date</span>
+
+                        <strong>
+                            📅 {{ notification.created_at }}
+                        </strong>
+
+                    </div>
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="notification-actions">
+
+                        {% if not notification.is_read %}
+
+                            <form method="POST"
+                                  action="{{ url_for('mark_notification_read', notification_id=notification.id) }}">
+
+                                {% if csrf_token is defined %}
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+                                {% endif %}
+
+                                <button type="submit" class="read-btn">
+                                    ✓ Mark as Read
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+
+                        <form method="POST"
+                              action="{{ url_for('delete_notification', notification_id=notification.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this notification?');">
+
+                            {% if csrf_token is defined %}
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                            {% endif %}
+
+                            <button type="submit" class="delete-btn">
+                                🗑 Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <!-- EMPTY STATE -->
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📭
+                    </div>
+
+                    <h3>No Notifications Available</h3>
+
+                    <p>
+                        You don't have any notifications yet.
+                        New notifications will appear here when available.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="page-footer">
+
+        <p>
+            © 2026 PetroVision | Petroleum Intelligence Platform
+        </p>
+
+        <span>
+            Notifications • Platform Updates • Account Activities
+        </span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,1056 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #101c2c;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    background: #091321;
+    padding: 25px;
+}
+
+.sidebar h2 {
+    color: #00c8df;
+    margin-bottom: 40px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 15px;
+    color: #cbd5e1;
+    text-decoration: none;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.sidebar a:hover {
+    background: #12334a;
+    color: #00d9ff;
+}
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 35px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+header {
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: #00d9ff;
+    margin-bottom: 10px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: #192b40;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #29445e;
+}
+
+.card h3 {
+    color: #aab9c9;
+}
+
+.card h2 {
+    color: #00d9ff;
+    margin: 15px 0;
+}
+
+.chart-container {
+    background: #192b40;
+    padding: 25px;
+    margin-top: 30px;
+    border-radius: 12px;
+}
+
+.chart-container h2 {
+    margin-bottom: 20px;
+}
+
+.note {
+    color: #aab9c9;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .main {
+    margin-left: 0;
+    width: 100%;
+    padding: 20px;
+}
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+#searchInput, #categoryFilter {
+    padding: 13px;
+    margin: 20px 10px 25px 0;
+    background: #192b40;
+    color: white;
+    border: 1px solid #29445e;
+    border-radius: 8px;
+}
+
+#searchInput {
+    width: 60%;
+}
+
+#categoryFilter {
+    width: 200px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.product-card {
+    line-height: 1.8;
+    transition: 0.3s;
+}
+
+.product-card:hover {
+    border-color: #00d9ff;
+    transform: translateY(-3px);
+}
+
+.product-card p {
+    color: #cbd5e1;
+}
+
+@media(max-width: 768px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #searchInput {
+        width: 100%;
+    }
+}
+
+.process-flow {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.process-step {
+    background: #102e43;
+    padding: 20px;
+    border: 1px solid #00a9c7;
+    border-radius: 10px;
+}
+
+.process-step h3 {
+    color: #00d9ff;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.process-step h4 {
+    margin-bottom: 10px;
+}
+
+.process-step p {
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+.section-heading {
+    margin: 30px 0 20px;
+    color: #00d9ff;
+}
+
+@media(max-width: 900px) {
+    .process-flow {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .process-flow {
+        grid-template-columns: 1fr;
+    }
+}
+
+.price-value {
+    color: #00d9ff;
+    margin: 15px 0;
+    font-size: 27px;
+}
+
+.change {
+    color: #00d9ff;
+    margin: 12px 0;
+    font-weight: bold;
+}
+
+.impact {
+    color: #00d9ff;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.card h4 {
+    color: #f5a623;
+    margin-top: 15px;
+}
+
+.card p {
+    line-height: 1.6;
+}
+
+
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.report-table th,
+.report-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #394b5c;
+}
+
+.report-table th {
+    color: #00d9ff;
+}
+
+.download-link {
+    display: inline-block;
+    padding: 12px 18px;
+    background: #087eaa;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.download-link:hover {
+    background: #00a5d5;
+}
+.add-product-btn {
+    display: inline-block;
+    background: #00bcd4;
+    color: #07111f;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.add-product-btn:hover {
+    background: #00e5ff;
+}
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.products-header h1 {
+    margin: 0;
+}
+
+.add-product-btn {
+    display: inline-block;
+    background: #00bcd4;
+    color: #07111f;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    white-space: nowrap;
+}
+.delete-btn {
+    background: #c0392b;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: #e74c3c;
+}
+
+.edit-btn {
+    display: inline-block;
+    background: #168ac5;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin: 8px 5px;
+}
+
+.edit-btn:hover {
+    background: #0875ad;
+}
+
+.product-form {
+    max-width: 650px;
+    background: #17263b;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.product-form label {
+    display: block;
+    margin-top: 15px;
+    color: white;
+}
+
+.product-form input,
+.product-form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border-radius: 6px;
+    border: 1px solid #344b65;
+    box-sizing: border-box;
+}
+
+.product-form button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: #168ac5;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.product-details-card {
+    background: #17263b;
+    padding: 30px;
+    border-radius: 12px;
+    margin-top: 25px;
+    border: 1px solid #344b65;
+}
+
+.product-details-card h2,
+.product-details-card h3 {
+    color: #48c6ef;
+    margin-top: 20px;
+}
+
+.product-details-card p {
+    color: #ffffff;
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+.statistics-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background: #17263b;
+    border: 1px solid #344b65;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card h3 {
+    color: #aab8c8;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.stat-card p {
+    color: #36c5f0;
+    font-size: 28px;
+    font-weight: bold;
+}
+/* PRODUCT DETAILS PAGE */
+
+.product-details-page {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.details-label {
+    color: #36c5f0;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.details-header h1 {
+    color: #ffffff;
+    margin: 12px 0;
+    font-size: 32px;
+}
+
+.details-header p {
+    color: #aab8c8;
+}
+
+.category-badge {
+    background: #173b55;
+    color: #36c5f0;
+    padding: 10px 18px;
+    border-radius: 20px;
+}
+
+.product-details-card {
+    background: #17263b;
+    border: 1px solid #344b65;
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.product-details-card h2 {
+    color: #36c5f0;
+    margin-bottom: 25px;
+}
+
+.details-section {
+    padding: 20px 0;
+    border-bottom: 1px solid #344b65;
+}
+
+.details-section h3 {
+    color: #36c5f0;
+    margin-bottom: 12px;
+}
+
+.details-section p {
+    color: #d4dce5;
+    line-height: 1.8;
+}
+
+.details-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+    .details-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .product-details-card {
+        padding: 18px;
+    }
+}
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+.table-responsive table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #d4dce5;
+}
+
+.table-responsive th,
+.table-responsive td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #344b65;
+}
+
+.table-responsive th {
+    color: #36c5f0;
+    background: #20334b;
+}
+
+.table-responsive tr:hover {
+    background: #20334b;
+}
+/* Product Price Statistics */
+
+.price-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.price-stat-card {
+    background: #17263b;
+    border: 1px solid #344b65;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: 0.3s;
+}
+
+.price-stat-card:hover {
+    transform: translateY(-5px);
+    border-color: #36c5f0;
+}
+
+.price-stat-card span {
+    color: #aab8c8;
+    font-size: 14px;
+}
+
+.price-stat-card strong {
+    color: #36c5f0;
+    font-size: 24px;
+}
+.download-report-btn {
+    display: inline-block;
+    background: #087eaa;
+    color: #ffffff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.download-report-btn:hover {
+    background: #36c5f0;
+    color: #071525;
+    transform: translateY(-3px);
+}
+
+.live-badge {
+    display: inline-block;
+    background: #123f36;
+    color: #4ade80;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.demo-badge {
+    display: inline-block;
+    background: #49351b;
+    color: #fbbf24;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.product-grid .card {
+    position: relative;
+    padding: 22px;
+    border-radius: 12px;
+    background: #172033;
+    min-width: 0;
+}
+
+.product-grid .card h3 {
+    margin-top: 12px;
+}
+
+.product-grid .card .price-value {
+    color: #22d3ee;
+    margin: 12px 0;
+}
+
+.historical-badge {
+    display: inline-block;
+    background: #1e3a5f;
+    color: #60a5fa;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Center Global Market chart */
+.main .chart-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 30px auto !important;
+    padding: 20px;
+    background: #172033;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+.chart-container h2 {
+    color: #ffffff;
+    margin-bottom: 20px;
+}
+
+/* Date range dropdown */
+.date-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.date-filter label {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.date-filter select {
+    background: #243247;
+    color: #ffffff;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    min-width: 160px;
+}
+
+/* Chart dimensions */
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    height: 350px;
+    margin: 20px auto;
+}
+
+.chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Global Market Price Movement */
+
+.change {
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.change.increasing {
+    color: #22c55e;
+}
+
+.change.decreasing {
+    color: #ef4444;
+}
+
+.change.stable {
+    color: #eab308;
+}
+
+/* Market Summary Cards */
+
+.market-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin: 25px 0 35px;
+}
+
+.summary-card {
+    background: #172033;
+    padding: 22px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #334155;
+}
+
+.summary-card h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+}
+
+.summary-card p {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 0;
+    color: #ffffff;
+}
+
+.increasing-card {
+    border-bottom: 4px solid #22c55e;
+}
+
+.decreasing-card {
+    border-bottom: 4px solid #ef4444;
+}
+
+.stable-card {
+    border-bottom: 4px solid #eab308;
+}
+
+@media (max-width: 900px) {
+    .market-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .market-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* GLOBAL MARKET COMPARISON TABLE */
+
+.comparison-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #172033;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.comparison-container h2 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+    min-width: 750px;
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+}
+
+.comparison-table th {
+    background: #263449;
+    color: #ffffff;
+}
+
+.comparison-table tr:hover {
+    background: #263449;
+}
+
+.comparison-table .increasing {
+    color: #22c55e;
+}
+
+.comparison-table .decreasing {
+    color: #ef4444;
+}
+
+.comparison-table .stable {
+    color: #facc15;
+}
+
+/* GLOBAL MARKET TABLE SEARCH */
+
+.table-search {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.table-search input {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #172033;
+    color: white;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.table-search input::placeholder {
+    color: #94a3b8;
+}
+
+.table-search input:focus {
+    border-color: #3b82f6;
+}
+
+/* GLOBAL MARKET TABLE CONTROLS */
+
+.table-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.table-search {
+    flex: 1;
+    min-width: 220px;
+    margin-bottom: 0;
+}
+
+.table-search input {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #172033;
+    color: white;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.table-actions {
+    margin-bottom: 0;
+}
+
+.table-actions button {
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.table-actions button:hover {
+    background: #1d4ed8;
+}
+
+/* GLOBAL MARKET PRICE STATISTICS */
+
+.statistics-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #172033;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.statistics-container h2 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.statistics-card {
+    background: #263449;
+    padding: 22px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.statistics-card h3 {
+    color: #94a3b8;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.statistics-card p {
+    color: #38bdf8;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+    .statistics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .statistics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.statistics-note {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    background: transparent;
+    border-left: 4px solid #38bdf8;
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.6;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.statistics-note strong {
+    color: #38bdf8;
+}
+
+/* FIX GLOBAL MARKET STATISTICS LAYOUT */
+
+.statistics-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Section heading */
+.statistics-container h2 {
+    display: block !important;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+/* Statistics cards */
+.statistics-container .statistics-grid {
+    display: grid !important;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    box-sizing: border-box;
+}
+
+/* Information note below cards */
+.statistics-container .statistics-note {
+    display: block !important;
+    width: 100% !important;
+    flex: none !important;
+    box-sizing: border-box;
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: transparent !important;
+    border: none !important;
+    border-left: 4px solid #38bdf8 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.statistics-container .statistics-note strong {
+    color: #38bdf8;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .statistics-container .statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .statistics-container .statistics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.current-admin {
+    display: inline-block;
+    padding: 7px 12px;
+    background: #164e63;
+    color: #67e8f9;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: #991b1b;
+}
+
+.notification-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #ffffff;
+    padding: 10px 14px;
+}
+
+.notification-link:hover {
+    color: #38bdf8;
+}
+
+.notification-badge {
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

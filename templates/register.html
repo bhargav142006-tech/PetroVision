@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+
+            background:
+                radial-gradient(circle at 10% 10%, rgba(32,198,200,0.14), transparent 35%),
+                radial-gradient(circle at 90% 90%, rgba(59,130,246,0.12), transparent 35%),
+                linear-gradient(135deg, #080f1c, #101d30);
+
+            font-family: inherit;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        /* BRAND */
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 38px;
+
+            background: rgba(32,198,200,0.10);
+            border: 1px solid rgba(32,198,200,0.25);
+            border-radius: 20px;
+
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .auth-brand h1 {
+            color: var(--text-main);
+            font-size: 30px;
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .auth-brand h1 span {
+            color: var(--primary);
+        }
+
+        .auth-brand p {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* REGISTER CARD */
+        .auth-container {
+            padding: 38px;
+
+            background: linear-gradient(
+                145deg,
+                rgba(17,30,48,0.96),
+                rgba(20,44,60,0.92)
+            );
+
+            backdrop-filter: blur(18px);
+
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+
+            box-shadow: 0 25px 65px rgba(0,0,0,0.38);
+
+            transition: 0.3s ease;
+        }
+
+        .auth-container:hover {
+            border-color: rgba(32,198,200,0.35);
+            box-shadow: 0 28px 70px rgba(0,0,0,0.42);
+        }
+
+        .auth-container h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 0 0 10px;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 27px;
+            line-height: 1.7;
+        }
+
+        /* FLASH MESSAGE */
+        .message {
+            padding: 13px;
+            margin-bottom: 20px;
+
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 9px;
+
+            background: rgba(239,68,68,0.10);
+            color: #f87171;
+
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* FORM */
+        .auth-field {
+            margin-bottom: 20px;
+        }
+
+        .auth-field label {
+            display: block;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .auth-field input {
+            width: 100%;
+            padding: 14px 15px;
+
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+
+            color: var(--text-main);
+            font-size: 14px;
+
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        .auth-field input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32,198,200,0.10);
+        }
+
+        .auth-field input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .password-input {
+            padding-right: 65px !important;
+        }
+
+        /* PASSWORD TOGGLE */
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+
+            background: transparent;
+            border: none;
+
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+        .toggle-password:hover {
+            color: #67e8f9;
+        }
+
+        .password-hint {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .password-error {
+            display: none;
+            color: #f87171;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* REGISTER BUTTON */
+        .auth-submit {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+
+            background: linear-gradient(120deg, var(--primary), #3b82f6);
+
+            color: #07111d;
+            border: none;
+            border-radius: 10px;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .auth-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(32,198,200,0.22);
+        }
+
+        .auth-submit:active {
+            transform: translateY(0);
+        }
+
+        /* LOGIN LINK */
+        .login-text {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 27px;
+            margin-bottom: 0;
+        }
+
+        .login-text a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+        .auth-footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 25px;
+            line-height: 1.7;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 520px) {
+            body {
+                padding: 18px;
+            }
+
+            .auth-container {
+                padding: 28px 22px;
+            }
+
+            .auth-brand h1 {
+                font-size: 25px;
+            }
+
+            .brand-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-wrapper">
+
+    <!-- BRAND -->
+    <div class="auth-brand">
+
+        <div class="brand-icon">🛢️</div>
+
+        <h1>Petro<span>Vision</span></h1>
+
+        <p>Petroleum Market Intelligence Platform</p>
+
+    </div>
+
+    <!-- REGISTER CARD -->
+    <div class="auth-container">
+
+        <h2>Create Your Account</h2>
+
+        <div class="auth-subtitle">
+            Join PetroVision to explore petroleum market intelligence,
+            product information and market trends.
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- REGISTRATION FORM -->
+        <form method="POST"
+              action="{{ url_for('register') }}"
+              id="registerForm">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <!-- FULL NAME -->
+            <div class="auth-field">
+
+                <label for="name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+            </div>
+
+            <!-- EMAIL -->
+            <div class="auth-field">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="auth-field">
+
+                <label for="password">Create Password</label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="password-input"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('password', this)"
+                        aria-label="Show password">
+                        Show
+                    </button>
+
+                </div>
+
+                <div class="password-hint">
+                    Password must contain at least 8 characters.
+                </div>
+
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="auth-field">
+
+                <label for="confirm_password">Confirm Password</label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        class="password-input"
+                        placeholder="Enter password again"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('confirm_password', this)"
+                        aria-label="Show password">
+                        Show
+                    </button>
+
+                </div>
+
+                <div class="password-error" id="passwordError">
+                    Passwords do not match.
+                </div>
+
+            </div>
+
+            <!-- SUBMIT -->
+            <button type="submit" class="auth-submit">
+                Create Account →
+            </button>
+
+        </form>
+
+        <!-- LOGIN LINK -->
+        <p class="login-text">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="auth-footer">
+        © 2026 PetroVision | Petroleum Market Intelligence
+        <br>
+        Turning Oil Market Data into Intelligence
+    </div>
+
+</div>
+
+<!-- REGISTRATION JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // PASSWORD VISIBILITY
+    function togglePassword(inputId, button) {
+
+        const input = document.getElementById(inputId);
+
+        if (!input) return;
+
+        const isPassword = input.type === "password";
+
+        input.type = isPassword ? "text" : "password";
+        button.textContent = isPassword ? "Hide" : "Show";
+
+        button.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+    }
+
+    // Make togglePassword available to inline buttons
+    window.togglePassword = togglePassword;
+
+    // FORM ELEMENTS
+    const registerForm = document.getElementById("registerForm");
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirm_password");
+    const passwordError = document.getElementById("passwordError");
+
+    if (!registerForm || !password || !confirmPassword || !passwordError) {
+        return;
+    }
+
+    // PASSWORD VALIDATION
+    function validatePasswords() {
+
+        if (confirmPassword.value === "") {
+
+            passwordError.style.display = "none";
+            confirmPassword.setCustomValidity("");
+
+            return true;
+        }
+
+        const matches = password.value === confirmPassword.value;
+
+        passwordError.style.display = matches ? "none" : "block";
+
+        confirmPassword.setCustomValidity(
+            matches ? "" : "Passwords do not match."
+        );
+
+        return matches;
+    }
+
+    password.addEventListener("input", validatePasswords);
+
+    confirmPassword.addEventListener("input", validatePasswords);
+
+    // FORM SUBMISSION VALIDATION
+    registerForm.addEventListener("submit", function (event) {
+
+        if (!validatePasswords()) {
+
+            event.preventDefault();
+
+            confirmPassword.reportValidity();
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

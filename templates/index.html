@@ -1,0 +1,958 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PetroVision | Petroleum Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* MAIN PAGE */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .dashboard-content {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .dashboard-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* WELCOME SECTION */
+
+        .premium-welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .welcome-content {
+            max-width: 750px;
+        }
+
+        .welcome-tag {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .welcome-content h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 12px 0;
+        }
+
+        .welcome-content p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .welcome-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 23px;
+        }
+
+        .primary-action,
+        .secondary-action {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .primary-action {
+            background: var(--primary);
+            color: #071521;
+        }
+
+        .secondary-action {
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            background: rgba(32, 198, 200, 0.08);
+        }
+
+        .primary-action:hover,
+        .secondary-action:hover {
+            transform: translateY(-3px);
+        }
+
+        .welcome-decoration {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 190px;
+            padding: 15px;
+            color: var(--primary);
+            opacity: 0.9;
+        }
+
+        .welcome-decoration span {
+            font-size: 18px;
+            letter-spacing: 5px;
+        }
+
+        .welcome-decoration strong {
+            font-size: 34px;
+            letter-spacing: 2px;
+        }
+
+        .welcome-decoration small {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .dashboard-section-heading {
+            margin-bottom: 23px;
+        }
+
+        .section-tag {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .dashboard-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .dashboard-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .premium-dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .premium-card {
+            display: block;
+            padding: 23px;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            text-decoration: none;
+            transition: 0.25s ease;
+        }
+
+        .premium-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .premium-card-icon {
+            color: var(--primary);
+            font-size: 32px;
+            margin-bottom: 18px;
+        }
+
+        .premium-card-label {
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+
+        .premium-card h2 {
+            color: var(--text-main);
+            font-size: 19px;
+            margin: 12px 0;
+        }
+
+        .premium-card p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 45px;
+        }
+
+        .card-link {
+            display: inline-block;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        /* CHART SECTION */
+
+        .premium-chart-container {
+            margin-top: 40px;
+            padding: 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .chart-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .chart-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .demo-badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: rgba(32, 198, 200, 0.10);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .dashboard-chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .dashboard-chart-wrapper canvas {
+            max-width: 100%;
+        }
+
+        .note {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        /* QUICK ACCESS */
+
+        .quick-access-section {
+            margin-top: 40px;
+        }
+
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .quick-access-grid a {
+            display: block;
+            padding: 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .quick-access-grid a:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* FOOTER */
+
+        .dashboard-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+
+            .quick-access-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .dashboard-content {
+                padding: 18px;
+            }
+
+            .premium-dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-chart-wrapper {
+                height: 300px;
+            }
+
+            .premium-welcome {
+                padding: 23px;
+            }
+
+            .welcome-decoration {
+                min-width: 140px;
+            }
+
+            .welcome-decoration strong {
+                font-size: 27px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .dashboard-content {
+                padding: 14px;
+            }
+
+            .quick-access-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .premium-welcome {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .welcome-content h1 {
+                font-size: 22px;
+            }
+
+            .welcome-decoration {
+                align-items: flex-start;
+                padding: 5px 0;
+            }
+
+            .welcome-decoration strong {
+                font-size: 24px;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+
+            .dashboard-chart-wrapper {
+                height: 260px;
+            }
+
+            .premium-chart-container {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HORIZONTAL NAVIGATION -->
+
+<nav class="top-navigation">
+
+    <div class="nav-brand">
+        <h2>🛢 PetroVision</h2>
+        <p>INTELLIGENCE PLATFORM</p>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}" class="active">
+            ⌂ Dashboard
+        </a>
+
+        <a href="{{ url_for('show_products') }}">
+            ▣ Products
+        </a>
+        <a href="{{ url_for('product_comparison') }}">
+            ⇄ Product Comparison
+        </a>    
+
+        <a href="{{ url_for('manufacturing_process') }}">
+            ⚙ Manufacturing
+        </a>
+
+        <a href="{{ url_for('india_market') }}">
+            ◉ Indian Market
+        </a>
+
+        <a href="{{ url_for('global_market') }}">
+            ◎ Global Market
+        </a>
+
+        <a href="{{ url_for('price_comparison') }}">
+            ⇄ Comparison
+        </a>
+
+        <a href="{{ url_for('market_analysis') }}">
+            ▤ Analysis
+        </a>
+
+        <a href="{{ url_for('prediction') }}">
+            ⌁ Prediction
+        </a>
+
+        <a href="{{ url_for('historical_reports') }}">
+            ▧ Reports
+        </a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="notification-link">
+
+            🔔
+
+            {% if unread_notification_count is defined and unread_notification_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+
+        </a>
+
+        {% if session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">
+                Admin
+            </a>
+        {% endif %}
+
+    </div>
+
+    <div class="nav-account">
+
+        <div class="user-avatar">
+            {{ session.get('user_name', 'U')[0]|upper }}
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <div class="dashboard-content">
+
+        <!-- TOPBAR -->
+
+        <div class="dashboard-topbar">
+
+            <span class="dashboard-breadcrumb">
+                PETROVISION / DASHBOARD
+            </span>
+
+        </div>
+
+
+        <!-- WELCOME SECTION -->
+
+        <header class="premium-welcome">
+
+            <div class="welcome-content">
+
+                <span class="welcome-tag">
+                    PETROLEUM MARKET INTELLIGENCE
+                </span>
+
+                <h1>
+                    Petroleum Intelligence Dashboard
+                </h1>
+
+                <p>
+                    Monitor petroleum products, explore global energy
+                    markets, understand manufacturing processes and
+                    analyze price trends through one integrated platform.
+                </p>
+
+                <div class="welcome-actions">
+
+                    <a href="{{ url_for('global_market') }}"
+                       class="primary-action">
+                        Explore Global Market →
+                    </a>
+
+                    <a href="{{ url_for('show_products') }}"
+                       class="secondary-action">
+                        Explore Products
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="welcome-decoration">
+
+                <span>ENERGY</span>
+
+                <strong>INSIGHTS</strong>
+
+                <small>
+                    DATA • ANALYSIS • INTELLIGENCE
+                </small>
+
+            </div>
+
+        </header>
+
+
+        <!-- PLATFORM OVERVIEW -->
+
+        <section class="manufacturing-section">
+
+            <div class="dashboard-section-heading">
+
+                <span class="section-tag">
+                    PLATFORM OVERVIEW
+                </span>
+
+                <h2>
+                    Explore PetroVision
+                </h2>
+
+                <p>
+                    Access your petroleum intelligence tools.
+                </p>
+
+            </div>
+
+
+            <!-- DASHBOARD CARDS -->
+
+            <div class="premium-dashboard-cards">
+
+                <a href="{{ url_for('show_products') }}"
+                   class="premium-card">
+
+                    <div class="premium-card-icon">▣</div>
+
+                    <span class="premium-card-label">
+                        PRODUCT DATABASE
+                    </span>
+
+                    <h2>Petroleum Products</h2>
+
+                    <p>
+                        Discover petroleum-derived products, raw materials
+                        and industrial applications.
+                    </p>
+
+                    <span class="card-link">
+                        Explore Products →
+                    </span>
+
+                </a>
+
+
+                <a href="{{ url_for('india_market') }}"
+                   class="premium-card">
+
+                    <div class="premium-card-icon">◉</div>
+
+                    <span class="premium-card-label">
+                        DOMESTIC MARKET
+                    </span>
+
+                    <h2>Indian Market</h2>
+
+                    <p>
+                        Explore Indian petroleum market information
+                        and product price trends.
+                    </p>
+
+                    <span class="card-link">
+                        View Indian Market →
+                    </span>
+
+                </a>
+
+
+                <a href="{{ url_for('global_market') }}"
+                   class="premium-card">
+
+                    <div class="premium-card-icon">◎</div>
+
+                    <span class="premium-card-label">
+                        INTERNATIONAL MARKET
+                    </span>
+
+                    <h2>Global Market</h2>
+
+                    <p>
+                        Monitor international crude oil benchmarks
+                        and global market movements.
+                    </p>
+
+                    <span class="card-link">
+                        View Global Market →
+                    </span>
+
+                </a>
+
+
+                <a href="{{ url_for('manufacturing_process') }}"
+                   class="premium-card">
+
+                    <div class="premium-card-icon">⚙</div>
+
+                    <span class="premium-card-label">
+                        INDUSTRIAL OPERATIONS
+                    </span>
+
+                    <h2>Manufacturing</h2>
+
+                    <p>
+                        Understand petroleum refining, processing
+                        stages and manufacturing methods.
+                    </p>
+
+                    <span class="card-link">
+                        Explore Processes →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- MARKET CHART -->
+
+        <section class="premium-chart-container">
+
+            <div class="chart-heading">
+
+                <div>
+
+                    <span class="section-tag">
+                        MARKET ANALYTICS
+                    </span>
+
+                    <h2>
+                        Petroleum Market Price Analysis
+                    </h2>
+
+                    <p>
+                        Visual overview of petroleum market
+                        price information.
+                    </p>
+
+                </div>
+
+                <span class="demo-badge">
+                    DEMONSTRATION DATA
+                </span>
+
+            </div>
+
+            <div class="dashboard-chart-wrapper">
+
+                <canvas id="priceChart"></canvas>
+
+            </div>
+
+            <p class="note">
+                Demonstration data only – chart values depend on the
+                currently configured JavaScript dataset.
+            </p>
+
+        </section>
+
+
+        <!-- QUICK ACCESS -->
+
+        <section class="quick-access-section">
+
+            <div class="dashboard-section-heading">
+
+                <span class="section-tag">
+                    MORE TOOLS
+                </span>
+
+                <h2>
+                    Quick Access
+                </h2>
+
+            </div>
+
+            <div class="quick-access-grid">
+
+                <a href="{{ url_for('price_comparison') }}">
+                    Price Comparison →
+                </a>
+
+                <a href="{{ url_for('market_analysis') }}">
+                    Market Analysis →
+                </a>
+
+                <a href="{{ url_for('prediction') }}">
+                    Price Prediction →
+                </a>
+
+                <a href="{{ url_for('historical_reports') }}">
+                    Historical Reports →
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="dashboard-footer">
+
+            <p>
+                © 2026 PetroVision | Petroleum Intelligence Platform
+            </p>
+
+            <span>
+                Market Insights • Product Intelligence • Energy Analytics
+            </span>
+
+        </footer>
+
+    </div>
+
+</main>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

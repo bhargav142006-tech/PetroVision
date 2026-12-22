@@ -1,0 +1,1510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Global Market | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* =================================
+           TOP NAVIGATION - MASTER DESIGN
+        ================================= */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* =================================
+           MAIN PAGE
+        ================================= */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .global-market-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* =================================
+           PAGE HEADINGS
+        ================================= */
+
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .market-page-header {
+            margin-bottom: 28px;
+        }
+
+        .market-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .market-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* =================================
+           INTRODUCTION
+        ================================= */
+
+        .global-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 35px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .global-intro-content {
+            max-width: 750px;
+        }
+
+        .global-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .global-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .global-intro-icon {
+            font-size: 70px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* =================================
+           SECTION DESIGN
+        ================================= */
+
+        .market-section {
+            margin-bottom: 40px;
+        }
+
+        .section-heading {
+            margin-bottom: 23px;
+        }
+
+        .section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* =================================
+           SUMMARY CARDS
+        ================================= */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .summary-card {
+            padding: 23px;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .summary-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .summary-icon {
+            font-size: 29px;
+        }
+
+        .summary-title {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            color: var(--text-main);
+            font-size: 26px;
+            font-weight: 700;
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-description {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* =================================
+           PRICE CARDS
+        ================================= */
+
+        .global-price-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .global-price-card {
+            padding: 23px;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .global-price-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .price-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .price-card-top h3 {
+            color: var(--text-main);
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .market-tag {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+            border: 1px solid rgba(32, 198, 200, 0.2);
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .price-value {
+            color: var(--text-main);
+            font-size: 27px;
+            font-weight: 700;
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .price-unit {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .price-change {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .price-change.up {
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.10);
+        }
+
+        .price-change.down {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.10);
+        }
+
+        .price-change.stable {
+            color: #d6ad65;
+            background: rgba(214, 173, 101, 0.10);
+        }
+
+        .price-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-top: 14px;
+            margin-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .price-meta span {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        /* =================================
+           CHART CARD
+        ================================= */
+
+        .chart-card {
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .chart-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-controls label {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chart-control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chart-controls select {
+            padding: 9px 12px;
+            color: var(--text-main);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            min-width: 0;
+        }
+
+        /* =================================
+           STATISTICS
+        ================================= */
+
+        .statistics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .statistics-card {
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        .statistics-card span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 12px;
+        }
+
+        .statistics-card strong {
+            display: block;
+            color: var(--text-main);
+            font-size: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        /* =================================
+           HISTORY SUMMARY
+        ================================= */
+
+        .history-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .history-card {
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        .history-card span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .history-card strong {
+            color: var(--text-main);
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        /* =================================
+           GLOBAL MARKET TABLE
+        ================================= */
+
+        .table-card {
+            padding: 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .table-search {
+            flex: 1;
+            min-width: 180px;
+            max-width: 350px;
+            padding: 11px 14px;
+            color: var(--text-main);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .table-search:focus {
+            border-color: var(--primary);
+        }
+
+        .export-btn {
+            padding: 10px 15px;
+            background: rgba(32, 198, 200, 0.10);
+            border: 1px solid rgba(32, 198, 200, 0.25);
+            border-radius: 8px;
+            color: var(--primary);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .export-btn:hover {
+            background: rgba(32, 198, 200, 0.18);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .global-market-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .global-market-table th {
+            padding: 14px 13px;
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.07);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+        }
+
+        .global-market-table td {
+            padding: 15px 13px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .global-market-table td strong {
+            color: var(--text-main);
+        }
+
+        .global-market-table tbody tr:hover {
+            background: rgba(32, 198, 200, 0.04);
+        }
+
+        .table-direction {
+            font-weight: 700;
+        }
+
+        .table-direction.up {
+            color: #22c55e;
+        }
+
+        .table-direction.down {
+            color: #ef4444;
+        }
+
+        .table-direction.stable {
+            color: #d6ad65;
+        }
+
+        .no-data {
+            padding: 25px;
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* =================================
+           FOOTER
+        ================================= */
+
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* =================================
+           RESPONSIVE DESIGN
+        ================================= */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+
+            .summary-grid,
+            .statistics-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .global-price-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .global-market-page {
+                padding: 18px;
+            }
+
+            .global-intro {
+                padding: 23px;
+            }
+
+            .global-intro-icon {
+                font-size: 55px;
+            }
+
+            .market-page-header h1 {
+                font-size: 25px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .global-market-page {
+                padding: 14px;
+            }
+
+            .summary-grid,
+            .statistics-grid,
+            .global-price-grid,
+            .history-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .global-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .global-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .global-intro h2 {
+                font-size: 21px;
+            }
+
+            .market-page-header h1 {
+                font-size: 22px;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+
+            .chart-card,
+            .table-card {
+                padding: 15px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .table-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .table-search {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =================================
+     HORIZONTAL NAVIGATION
+================================= -->
+
+<nav class="top-navigation">
+
+    <div class="nav-brand">
+        <h2>🛢 PetroVision</h2>
+        <p>INTELLIGENCE PLATFORM</p>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+
+        <a href="{{ url_for('show_products') }}">▣ Products</a>
+
+        <a href="{{ url_for('product_comparison') }}">
+             ⇄ Product Comparison
+        </a>
+
+        <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
+
+        <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+
+        <a href="{{ url_for('global_market') }}" class="active">
+            ◎ Global Market
+        </a>
+
+        <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+
+        <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+
+        <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+
+        <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
+
+        <a href="{{ url_for('notifications') }}" class="notification-link">
+            🔔
+            {% if unread_notification_count is defined and unread_notification_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        {% if session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+
+    </div>
+
+    <div class="nav-account">
+
+        <div class="user-avatar">
+            {{ session.get('user_name', 'U')[0]|upper }}
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- =================================
+     MAIN CONTENT
+================================= -->
+
+<main class="main global-market-page">
+
+    <div class="process-topbar">
+        <span class="dashboard-breadcrumb">
+            PETROVISION / GLOBAL MARKET
+        </span>
+    </div>
+
+
+    <!-- PAGE HEADER -->
+
+    <header class="market-page-header">
+
+        <span class="page-label">
+            INTERNATIONAL ENERGY INTELLIGENCE
+        </span>
+
+        <h1>Global Petroleum Market</h1>
+
+        <p>
+            Monitor international crude oil prices, global petroleum
+            trends, market movements and historical price information.
+        </p>
+
+    </header>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="global-intro">
+
+        <div class="global-intro-content">
+
+            <span class="page-label">
+                WORLDWIDE PRICE MONITORING
+            </span>
+
+            <h2>Understanding the Global Oil Market</h2>
+
+            <p>
+                Explore global petroleum market information, including
+                crude oil benchmarks, price changes and historical
+                market performance. Track important international
+                petroleum indicators in one place.
+            </p>
+
+        </div>
+
+        <div class="global-intro-icon">
+            🌍
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         MARKET SUMMARY
+    ================================= -->
+
+    <section class="market-section">
+
+        <div class="section-heading">
+
+            <span class="page-label">
+                MARKET OVERVIEW
+            </span>
+
+            <h2>Global Market Summary</h2>
+
+            <p>
+                Overview of available global petroleum price records
+                and their current market direction.
+            </p>
+
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-title">Total Records</span>
+                    <span class="summary-icon">🌐</span>
+                </div>
+
+                <div class="summary-value">
+                    {{ market_summary.total|default(0) }}
+                </div>
+
+                <div class="summary-description">
+                    Available global market records
+                </div>
+
+            </div>
+
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-title">Increasing Prices</span>
+                    <span class="summary-icon">📈</span>
+                </div>
+
+                <div class="summary-value">
+                    {{ market_summary.increasing|default(0) }}
+                </div>
+
+                <div class="summary-description">
+                    Products showing an upward movement
+                </div>
+
+            </div>
+
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-title">Decreasing Prices</span>
+                    <span class="summary-icon">📉</span>
+                </div>
+
+                <div class="summary-value">
+                    {{ market_summary.decreasing|default(0) }}
+                </div>
+
+                <div class="summary-description">
+                    Products showing a downward movement
+                </div>
+
+            </div>
+
+            <div class="summary-card">
+
+                <div class="summary-card-top">
+                    <span class="summary-title">Stable Prices</span>
+                    <span class="summary-icon">⚖️</span>
+                </div>
+
+                <div class="summary-value">
+                    {{ market_summary.stable|default(0) }}
+                </div>
+
+                <div class="summary-description">
+                    Products with relatively stable prices
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         GLOBAL PRICE CARDS
+    ================================= -->
+
+    <section class="market-section">
+
+        <div class="section-heading">
+
+            <span class="page-label">
+                INTERNATIONAL PRICE TRACKING
+            </span>
+
+            <h2>Global Petroleum Prices</h2>
+
+            <p>
+                Review the available international petroleum
+                products and their recorded market prices.
+            </p>
+
+        </div>
+
+        <div class="global-price-grid">
+
+            {% for item in prices %}
+
+                {% set change = market_changes.get(item.name) if market_changes is defined else none %}
+
+                <div class="global-price-card">
+
+                    <div class="price-card-top">
+
+                        <h3>{{ item.name }}</h3>
+
+                        <span class="market-tag">
+                            {{ item.market|default('Global') }}
+                        </span>
+
+                    </div>
+
+                    <div class="price-value">
+                        {{ item.currency|default('USD') }}
+                        {{ item.price }}
+                    </div>
+
+                    <div class="price-unit">
+                        Per {{ item.unit|default('unit') }}
+                    </div>
+
+                    {% if change %}
+
+                        {% if change.direction == 'up' %}
+                            <span class="price-change up">
+                                ↑ {{ change.percentage|default(0) }}%
+                            </span>
+
+                        {% elif change.direction == 'down' %}
+                            <span class="price-change down">
+                                ↓ {{ change.percentage|default(0) }}%
+                            </span>
+
+                        {% else %}
+                            <span class="price-change stable">
+                                → {{ change.percentage|default(0) }}%
+                            </span>
+                        {% endif %}
+
+                    {% else %}
+
+                        <span class="price-change stable">
+                            Change unavailable
+                        </span>
+
+                    {% endif %}
+
+                    <div class="price-meta">
+
+                        <span>
+                            <strong>Type:</strong>
+                            {{ item.data_type|default('Petroleum') }}
+                        </span>
+
+                        <span>
+                            <strong>Source:</strong>
+                            {{ item.source|default('Not available') }}
+                        </span>
+
+                        <span>
+                            <strong>Updated:</strong>
+                            {{ item.updated|default('Not available') }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="global-price-card">
+                    <p class="no-data">
+                        No global petroleum price records are available.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         GLOBAL PRICE CHART
+    ================================= -->
+
+    <section class="market-section">
+
+        <div class="section-heading">
+
+            <span class="page-label">
+                PRICE TREND ANALYSIS
+            </span>
+
+            <h2>Global Crude Oil Price Trends</h2>
+
+            <p>
+                Compare historical price movements for major
+                international crude oil benchmarks.
+            </p>
+
+        </div>
+
+        <div class="chart-card">
+
+            <div class="chart-controls">
+
+                <div>
+                    <label for="chartType">Chart Type</label>
+
+                    <div class="chart-control-group">
+                        <select id="chartType">
+                            <option value="line">Line Chart</option>
+                            <option value="bar">Bar Chart</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="dateRange">Date Range</label>
+
+                    <div class="chart-control-group">
+                        <select id="dateRange">
+                            <option value="1day">1 Day</option>
+                            <option value="7days">7 Days</option>
+                            <option value="30days">30 Days</option>
+                            <option value="6months">6 Months</option>
+                            <option value="1year">1 Year</option>
+                            <option value="all">All Records</option>   
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas
+                    id="globalChart"
+                    data-wti-dates='{{ wti_dates|default([])|tojson }}'
+                    data-wti='{{ wti_prices|default([])|tojson }}'
+                    data-brent-dates='{{ brent_dates|default([])|tojson }}'
+                    data-brent='{{ brent_prices|default([])|tojson }}'
+                    data-dubai-dates='{{ dubai_dates|default([])|tojson }}'
+                    data-dubai='{{ dubai_prices|default([])|tojson }}'>
+                </canvas>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         GLOBAL STATISTICS
+    ================================= -->
+
+    <section class="market-section">
+
+        <div class="section-heading">
+
+            <span class="page-label">
+                MARKET DATA INSIGHTS
+            </span>
+
+            <h2>Global Price Statistics</h2>
+
+            <p>
+                Summary of the available global petroleum price data.
+            </p>
+
+        </div>
+
+        <div class="statistics-grid">
+
+            <div class="statistics-card">
+
+                <span>Highest Price</span>
+
+                <strong>
+                    {{ global_statistics.highest|default('N/A') }}
+                </strong>
+
+            </div>
+
+            <div class="statistics-card">
+
+                <span>Lowest Price</span>
+
+                <strong>
+                    {{ global_statistics.lowest|default('N/A') }}
+                </strong>
+
+            </div>
+
+            <div class="statistics-card">
+
+                <span>Average Price</span>
+
+                <strong>
+                    {{ global_statistics.average|default('N/A') }}
+                </strong>
+
+            </div>
+
+            <div class="statistics-card">
+
+                <span>Total Records</span>
+
+                <strong>
+                    {{ global_statistics.total|default(0) }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         HISTORICAL DATA SUMMARY
+    ================================= -->
+
+    <section class="market-section">
+
+        <div class="section-heading">
+
+            <span class="page-label">
+                HISTORICAL MARKET INFORMATION
+            </span>
+
+            <h2>Historical Data Overview</h2>
+
+            <p>
+                Information about the date range and volume
+                of available global market records.
+            </p>
+
+        </div>
+
+        <div class="history-summary">
+
+            <div class="history-card">
+
+                <span>Oldest Available Record</span>
+
+                <strong>
+                    {{ history_summary.oldest_date|default('N/A') }}
+                </strong>
+
+            </div>
+
+            <div class="history-card">
+
+                <span>Latest Available Record</span>
+
+                <strong>
+                    {{ history_summary.latest_date|default('N/A') }}
+                </strong>
+
+            </div>
+
+            <div class="history-card">
+
+                <span>Total Historical Records</span>
+
+                <strong>
+                    {{ history_summary.total_records|default(0) }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         GLOBAL MARKET DATA TABLE
+    ================================= -->
+
+    <section class="market-section">
+
+        <div class="section-heading">
+
+            <span class="page-label">
+                DETAILED MARKET RECORDS
+            </span>
+
+            <h2>Global Market Data</h2>
+
+            <p>
+                Search and review individual global petroleum
+                price records.
+            </p>
+
+        </div>
+
+        <div class="table-card">
+
+            <div class="table-toolbar">
+
+                <input
+                    type="text"
+                    id="globalSearch"
+                    class="table-search"
+                    placeholder="Search product, market or source...">
+
+                <button
+                    type="button"
+                    id="downloadGlobalCSV"
+                    class="export-btn">
+                    ↓ Download CSV
+                </button>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="global-market-table" id="globalMarketTable">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Market</th>
+                            <th>Price</th>
+                            <th>Currency</th>
+                            <th>Unit</th>
+                            <th>Direction</th>
+                            <th>Source</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in prices %}
+
+                            {% set change = market_changes.get(item.name) if market_changes is defined else none %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>{{ item.name }}</strong>
+                                </td>
+
+                                <td>
+                                    {{ item.market|default('Global') }}
+                                </td>
+
+                                <td>
+                                    {{ item.price }}
+                                </td>
+
+                                <td>
+                                    {{ item.currency|default('USD') }}
+                                </td>
+
+                                <td>
+                                    {{ item.unit|default('N/A') }}
+                                </td>
+
+                                <td>
+
+                                    {% if change %}
+
+                                        {% if change.direction == 'up' %}
+
+                                            <span class="table-direction up">
+                                                ↑ {{ change.percentage|default(0) }}%
+                                            </span>
+
+                                        {% elif change.direction == 'down' %}
+
+                                            <span class="table-direction down">
+                                                ↓ {{ change.percentage|default(0) }}%
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="table-direction stable">
+                                                → {{ change.percentage|default(0) }}%
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <span class="table-direction stable">
+                                            N/A
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ item.source|default('N/A') }}
+                                </td>
+
+                                <td>
+                                    {{ item.updated|default('N/A') }}
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="8" class="no-data">
+                                    No global market records found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="page-footer">
+
+        <p>
+            © 2026 PetroVision | Petroleum Intelligence Platform
+        </p>
+
+        <span>
+            Global Market • Crude Oil Prices • Energy Analytics
+        </span>
+
+    </footer>
+
+</main>
+
+
+<!-- =================================
+     JAVASCRIPT LIBRARIES
+================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

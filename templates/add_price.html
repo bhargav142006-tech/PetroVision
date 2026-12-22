@@ -1,0 +1,974 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Price | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* MAIN PAGE */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .manufacturing-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .dashboard-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* PAGE HEADER */
+
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .market-page-header {
+            margin-bottom: 28px;
+        }
+
+        .market-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .market-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* INTRODUCTION */
+
+        .manufacturing-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .manufacturing-intro-content {
+            max-width: 750px;
+        }
+
+        .manufacturing-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .manufacturing-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .manufacturing-intro-icon {
+            font-size: 75px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* FORM SECTION */
+
+        .manufacturing-section {
+            margin-bottom: 45px;
+        }
+
+        .manufacturing-section-heading {
+            margin-bottom: 23px;
+        }
+
+        .manufacturing-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .manufacturing-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .price-form-card {
+            padding: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .price-form-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 23px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .required-mark {
+            color: #ef4444;
+        }
+
+        .form-control {
+            width: 100%;
+            min-width: 0;
+            padding: 13px 14px;
+            color: var(--text-main);
+            background: var(--bg-main, #0b1422);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32, 198, 200, 0.10);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .form-control option {
+            background: var(--bg-card, #111e30);
+            color: var(--text-main);
+        }
+
+        .form-hint {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* FORM ACTIONS */
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 23px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .submit-btn {
+            padding: 12px 23px;
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 9px;
+            color: #071521;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(32, 198, 200, 0.20);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .back-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* INFORMATION PANEL */
+
+        .assessment-panel {
+            padding: 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .assessment-panel h3 {
+            color: var(--text-main);
+            font-size: 19px;
+            margin: 0 0 14px;
+        }
+
+        .assessment-panel p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .manufacturing-page {
+                padding: 18px;
+            }
+
+            .manufacturing-intro {
+                padding: 23px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 55px;
+            }
+
+            .market-page-header h1 {
+                font-size: 25px;
+            }
+
+            .price-form-card {
+                padding: 23px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .manufacturing-page {
+                padding: 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .manufacturing-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .manufacturing-intro h2 {
+                font-size: 21px;
+            }
+
+            .market-page-header h1 {
+                font-size: 22px;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .submit-btn,
+            .back-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION -->
+
+<nav class="top-navigation">
+
+    <div class="nav-brand">
+        <h2>🛢 PetroVision</h2>
+        <p>INTELLIGENCE PLATFORM</p>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+
+        <a href="{{ url_for('show_products') }}">▣ Products</a>
+
+        <a href="{{ url_for('product_comparison') }}">
+            ⇄ Product Comparison
+        </a>
+
+        <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
+
+        <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+
+        <a href="{{ url_for('global_market') }}">◎ Global Market</a>
+
+        <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+
+        <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+
+        <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+
+        <a href="{{ url_for('historical_reports') }}" class="active">
+            ▧ Reports
+        </a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="notification-link">
+            🔔
+            {% if unread_notification_count is defined and unread_notification_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        {% if session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+
+    </div>
+
+    <div class="nav-account">
+
+        <div class="user-avatar">
+            {{ session.get('user_name', 'U')[0]|upper }}
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main manufacturing-page">
+
+    <!-- BREADCRUMB -->
+
+    <div class="process-topbar">
+
+        <span class="dashboard-breadcrumb">
+            <a href="{{ url_for('home') }}">PETROVISION</a>
+            / <a href="{{ url_for('historical_reports') }}">REPORTS</a>
+            / ADD PRICE
+        </span>
+
+    </div>
+
+
+    <!-- PAGE HEADER -->
+
+    <header class="market-page-header">
+
+        <span class="page-label">
+            PRICE MANAGEMENT
+        </span>
+
+        <h1>Add Petroleum Price</h1>
+
+        <p>
+            Add and maintain petroleum product price records.
+            Enter the product, market, price, currency, unit,
+            source and date to update your petroleum price database.
+        </p>
+
+    </header>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="manufacturing-intro">
+
+        <div class="manufacturing-intro-content">
+
+            <span class="page-label">
+                PRICE DATA ENTRY
+            </span>
+
+            <h2>Record Market Prices</h2>
+
+            <p>
+                Store petroleum price information for Indian and
+                global markets. Ensure that the selected currency,
+                measurement unit and recorded date match the
+                information provided by your source.
+            </p>
+
+        </div>
+
+        <div class="manufacturing-intro-icon">
+            💹
+        </div>
+
+    </section>
+
+
+    <!-- ADD PRICE FORM -->
+
+    <section class="manufacturing-section">
+
+        <div class="manufacturing-section-heading">
+
+            <span class="page-label">
+                PRICE INFORMATION
+            </span>
+
+            <h2>Enter Price Details</h2>
+
+            <p>
+                Complete the required fields below to add a new
+                petroleum price record.
+            </p>
+
+        </div>
+
+
+        <div class="price-form-card">
+
+            <form method="POST"
+                  action="{{ url_for('add_price') }}">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                {% endif %}
+
+                <div class="form-grid">
+
+                    <!-- PRODUCT NAME -->
+
+                    <div class="form-group">
+
+                        <label for="product_name">
+                            Product Name
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="product_name"
+                            name="product_name"
+                            class="form-control"
+                            placeholder="Example: Petrol, Diesel, Brent Crude"
+                            required
+                        >
+
+                        <span class="form-hint">
+                            Enter the petroleum product name.
+                        </span>
+
+                    </div>
+
+
+                    <!-- MARKET -->
+
+                    <div class="form-group">
+
+                        <label for="market">
+                            Market
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <select
+                            id="market"
+                            name="market"
+                            class="form-control"
+                            required
+                        >
+
+                            <option value="">Select Market</option>
+                            <option value="India">India</option>
+                            <option value="Global">Global</option>
+
+                        </select>
+
+                        <span class="form-hint">
+                            Choose the market for this price record.
+                        </span>
+
+                    </div>
+
+
+                    <!-- PRICE -->
+
+                    <div class="form-group">
+
+                        <label for="price">
+                            Price
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="price"
+                            name="price"
+                            class="form-control"
+                            placeholder="Enter price"
+                            step="0.01"
+                            min="0"
+                            required
+                        >
+
+                        <span class="form-hint">
+                            Enter the price as a numeric value.
+                        </span>
+
+                    </div>
+
+
+                    <!-- CURRENCY -->
+
+                    <div class="form-group">
+
+                        <label for="currency">
+                            Currency
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <select
+                            id="currency"
+                            name="currency"
+                            class="form-control"
+                            required
+                        >
+
+                            <option value="">Select Currency</option>
+                            <option value="INR">INR (₹)</option>
+                            <option value="USD">USD ($)</option>
+
+                        </select>
+
+                        <span class="form-hint">
+                            Select the currency used for the price.
+                        </span>
+
+                    </div>
+
+
+                    <!-- UNIT -->
+
+                    <div class="form-group">
+
+                        <label for="unit">
+                            Measurement Unit
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <select
+                            id="unit"
+                            name="unit"
+                            class="form-control"
+                            required
+                        >
+
+                            <option value="">Select Unit</option>
+                            <option value="litre">Litre</option>
+                            <option value="barrel">Barrel</option>
+                            <option value="tonne">Tonne</option>
+                            <option value="kg">Kilogram (kg)</option>
+                            <option value="14.2 kg cylinder">
+                                14.2 kg Cylinder
+                            </option>
+
+                        </select>
+
+                        <span class="form-hint">
+                            Select the unit used to measure the product.
+                        </span>
+
+                    </div>
+
+
+                    <!-- DATE -->
+
+                    <div class="form-group">
+
+                        <label for="recorded_date">
+                            Recorded Date
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            id="recorded_date"
+                            name="recorded_date"
+                            class="form-control"
+                            required
+                        >
+
+                        <span class="form-hint">
+                            Select the date when this price was recorded.
+                        </span>
+
+                    </div>
+
+
+                    <!-- SOURCE -->
+
+                    <div class="form-group full-width">
+
+                        <label for="source">
+                            Price Source
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="source"
+                            name="source"
+                            class="form-control"
+                            placeholder="Example: PPAC, IOC, Market Report"
+                            required
+                        >
+
+                        <span class="form-hint">
+                            Mention the website, organization or report
+                            from which the price information was collected.
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORM BUTTONS -->
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-btn">
+                        ＋ Add Price Record
+                    </button>
+
+                    <a href="{{ url_for('historical_reports') }}"
+                       class="back-btn">
+                        ← Back to Reports
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION PANEL -->
+
+    <section class="manufacturing-section">
+
+        <div class="manufacturing-section-heading">
+
+            <span class="page-label">
+                DATA QUALITY
+            </span>
+
+            <h2>Important Information</h2>
+
+            <p>
+                Keep your petroleum price records accurate and consistent.
+            </p>
+
+        </div>
+
+        <div class="assessment-panel">
+
+            <h3>Before Adding a Price</h3>
+
+            <p>
+                Verify the product name, market, price, currency,
+                measurement unit and recorded date. Always provide
+                a reliable source for the price information.
+                Use consistent units and currencies when comparing
+                different petroleum products or markets.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="page-footer">
+
+        <p>
+            © 2026 PetroVision | Petroleum Intelligence Platform
+        </p>
+
+        <span>
+            Price Management • Market Data • Historical Records
+        </span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,963 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Product | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-navigation {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 28px;
+            background: var(--bg-card, #111e30);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            flex-shrink: 0;
+        }
+
+        .nav-brand h2 {
+            color: var(--text-main);
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .nav-brand p {
+            color: var(--text-muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin: 4px 0 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(32, 198, 200, 0.10);
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .notification-link {
+            position: relative;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            margin-left: 3px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #071521;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.10);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
+        }
+
+        /* MAIN PAGE */
+
+        .main {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-height: 100vh;
+        }
+
+        .manufacturing-page {
+            padding: 28px;
+            min-width: 0;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-breadcrumb {
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .dashboard-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* PAGE HEADER */
+
+        .page-label {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .market-page-header {
+            margin-bottom: 28px;
+        }
+
+        .market-page-header h1 {
+            color: var(--text-main);
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .market-page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 750px;
+        }
+
+        /* INTRODUCTION */
+
+        .manufacturing-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .manufacturing-intro-content {
+            max-width: 750px;
+        }
+
+        .manufacturing-intro h2 {
+            color: var(--text-main);
+            font-size: 25px;
+            margin: 12px 0;
+        }
+
+        .manufacturing-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .manufacturing-intro-icon {
+            font-size: 75px;
+            padding: 15px;
+            opacity: 0.9;
+        }
+
+        /* SECTION HEADINGS */
+
+        .manufacturing-section {
+            margin-bottom: 45px;
+        }
+
+        .manufacturing-section-heading {
+            margin-bottom: 23px;
+        }
+
+        .manufacturing-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .manufacturing-section-heading p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* FORM CARD */
+
+        .product-form-card {
+            max-width: 1050px;
+            padding: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s ease;
+        }
+
+        .product-form-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .product-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 23px;
+        }
+
+        .product-field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .product-field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .product-field label {
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .required-mark {
+            color: #ef4444;
+        }
+
+        .product-field input,
+        .product-field select,
+        .product-field textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 13px 14px;
+            color: var(--text-main);
+            background: var(--bg-main, #0b1422);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        .product-field input,
+        .product-field select {
+            min-height: 47px;
+        }
+
+        .product-field textarea {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .product-field input:focus,
+        .product-field select:focus,
+        .product-field textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(32, 198, 200, 0.10);
+        }
+
+        .product-field input::placeholder,
+        .product-field textarea::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .product-field select option {
+            background: var(--bg-card, #111e30);
+            color: var(--text-main);
+        }
+
+        .field-hint {
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-message {
+            padding: 13px 16px;
+            margin-bottom: 20px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .flash-success {
+            color: #70e0b0;
+            background: rgba(46, 204, 113, 0.10);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .flash-error,
+        .flash-danger {
+            color: #ff9090;
+            background: rgba(224, 82, 82, 0.10);
+            border: 1px solid rgba(224, 82, 82, 0.3);
+        }
+
+        .flash-warning {
+            color: #f5cf80;
+            background: rgba(214, 173, 101, 0.10);
+            border: 1px solid rgba(214, 173, 101, 0.3);
+        }
+
+        /* FORM ACTIONS */
+
+        .product-form-actions {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 23px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .save-product-btn {
+            padding: 12px 23px;
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 9px;
+            color: #071521;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .save-product-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(32, 198, 200, 0.20);
+        }
+
+        .cancel-product-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .cancel-product-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* INFORMATION PANEL */
+
+        .assessment-panel {
+            padding: 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .assessment-panel h3 {
+            color: var(--text-main);
+            font-size: 19px;
+            margin: 0 0 14px;
+        }
+
+        .assessment-panel p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1250px) {
+            .top-navigation {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+            }
+
+            .nav-account {
+                align-self: flex-end;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navigation {
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .manufacturing-page {
+                padding: 18px;
+            }
+
+            .manufacturing-intro {
+                padding: 23px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 55px;
+            }
+
+            .market-page-header h1 {
+                font-size: 25px;
+            }
+
+            .product-form-card {
+                padding: 23px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .manufacturing-page {
+                padding: 14px;
+            }
+
+            .product-form-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .product-field.full-width {
+                grid-column: auto;
+            }
+
+            .manufacturing-intro {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .manufacturing-intro-icon {
+                font-size: 45px;
+                padding: 0;
+            }
+
+            .manufacturing-intro h2 {
+                font-size: 21px;
+            }
+
+            .market-page-header h1 {
+                font-size: 22px;
+            }
+
+            .nav-account {
+                align-self: flex-start;
+            }
+
+            .dashboard-breadcrumb {
+                font-size: 10px;
+            }
+
+            .product-form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .save-product-btn,
+            .cancel-product-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION -->
+
+<nav class="top-navigation">
+
+    <div class="nav-brand">
+        <h2>🛢 PetroVision</h2>
+        <p>INTELLIGENCE PLATFORM</p>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">⌂ Dashboard</a>
+
+        <a href="{{ url_for('show_products') }}" class="active">
+            ▣ Products
+        </a>
+
+        <a href="{{ url_for('product_comparison') }}">
+            ⇄ Product Comparison
+        </a>
+
+        <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
+
+        <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
+
+        <a href="{{ url_for('global_market') }}">◎ Global Market</a>
+
+        <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
+
+        <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
+
+        <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
+
+        <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="notification-link">
+            🔔
+            {% if unread_notification_count is defined and unread_notification_count > 0 %}
+                <span class="notification-badge">
+                    {{ unread_notification_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        {% if session.get('user_role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+
+    </div>
+
+    <div class="nav-account">
+
+        <div class="user-avatar">
+            {{ session.get('user_name', 'U')[0]|upper }}
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}"
+              class="logout-form">
+
+            {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main manufacturing-page">
+
+    <!-- BREADCRUMB -->
+
+    <div class="process-topbar">
+
+        <span class="dashboard-breadcrumb">
+            <a href="{{ url_for('home') }}">PETROVISION</a>
+            /
+            <a href="{{ url_for('show_products') }}">PRODUCTS</a>
+            / ADD PRODUCT
+        </span>
+
+    </div>
+
+
+    <!-- PAGE HEADER -->
+
+    <header class="market-page-header">
+
+        <span class="page-label">
+            PRODUCT MANAGEMENT
+        </span>
+
+        <h1>Add Petroleum Product</h1>
+
+        <p>
+            Add a new petroleum product to the PetroVision database.
+            Enter its name, category, raw materials, manufacturing
+            process and applications.
+        </p>
+
+    </header>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="manufacturing-intro">
+
+        <div class="manufacturing-intro-content">
+
+            <span class="page-label">
+                PRODUCT DATA ENTRY
+            </span>
+
+            <h2>Register a New Product</h2>
+
+            <p>
+                Maintain organized information about petroleum-derived
+                products and their manufacturing details. Accurate
+                product information helps support product management,
+                market analysis and reporting.
+            </p>
+
+        </div>
+
+        <div class="manufacturing-intro-icon">
+            🛢️
+        </div>
+
+    </section>
+
+
+    <!-- ADD PRODUCT FORM -->
+
+    <section class="manufacturing-section">
+
+        <div class="manufacturing-section-heading">
+
+            <span class="page-label">
+                PRODUCT INFORMATION
+            </span>
+
+            <h2>Enter Product Details</h2>
+
+            <p>
+                Complete the product information fields below.
+            </p>
+
+        </div>
+
+
+        <div class="product-form-card">
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+
+            <!-- PRODUCT FORM -->
+
+            <form method="POST"
+                  action="{{ url_for('add_product') }}">
+
+                {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                {% endif %}
+
+                <div class="product-form-grid">
+
+                    <!-- PRODUCT NAME -->
+
+                    <div class="product-field">
+
+                        <label for="name">
+                            Product Name
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Example: Petrol, Diesel, Bitumen"
+                            required
+                        >
+
+                        <span class="field-hint">
+                            Enter the name of the petroleum product.
+                        </span>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="product-field">
+
+                        <label for="category">
+                            Category
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <select
+                            id="category"
+                            name="category"
+                            required
+                        >
+
+                            <option value="">Select Category</option>
+                            <option value="Fuel">Fuel</option>
+                            <option value="Petrochemical">Petrochemical</option>
+                            <option value="Plastic">Plastic</option>
+                            <option value="Synthetic">Synthetic</option>
+                            <option value="Industrial">Industrial</option>
+
+                        </select>
+
+                        <span class="field-hint">
+                            Select the appropriate product category.
+                        </span>
+
+                    </div>
+
+
+                    <!-- RAW MATERIAL -->
+
+                    <div class="product-field full-width">
+
+                        <label for="raw_material">
+                            Raw Material
+                        </label>
+
+                        <textarea
+                            id="raw_material"
+                            name="raw_material"
+                            placeholder="Enter the raw materials used to produce this product..."
+                        ></textarea>
+
+                        <span class="field-hint">
+                            Describe the petroleum feedstock or raw
+                            materials used in production.
+                        </span>
+
+                    </div>
+
+
+                    <!-- MANUFACTURING PROCESS -->
+
+                    <div class="product-field full-width">
+
+                        <label for="manufacturing_process">
+                            Manufacturing Process
+                        </label>
+
+                        <textarea
+                            id="manufacturing_process"
+                            name="manufacturing_process"
+                            placeholder="Describe the manufacturing or refining process..."
+                        ></textarea>
+
+                        <span class="field-hint">
+                            Explain how the product is manufactured
+                            or processed.
+                        </span>
+
+                    </div>
+
+
+                    <!-- USES -->
+
+                    <div class="product-field full-width">
+
+                        <label for="uses">
+                            Applications / Uses
+                        </label>
+
+                        <textarea
+                            id="uses"
+                            name="uses"
+                            placeholder="Enter the applications and uses of this product..."
+                        ></textarea>
+
+                        <span class="field-hint">
+                            Mention the major industrial, commercial
+                            or domestic applications.
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORM ACTIONS -->
+
+                <div class="product-form-actions">
+
+                    <button type="submit" class="save-product-btn">
+                        ＋ Add Product
+                    </button>
+
+                    <a href="{{ url_for('show_products') }}"
+                       class="cancel-product-btn">
+                        ← Back to Products
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMATION PANEL -->
+
+    <section class="manufacturing-section">
+
+        <div class="manufacturing-section-heading">
+
+            <span class="page-label">
+                PRODUCT DATA QUALITY
+            </span>
+
+            <h2>Important Information</h2>
+
+            <p>
+                Keep product records clear and consistent.
+            </p>
+
+        </div>
+
+        <div class="assessment-panel">
+
+            <h3>Before Adding a Product</h3>
+
+            <p>
+                Verify the product name and select the correct category.
+                Provide accurate information about raw materials,
+                manufacturing processes and applications wherever
+                available. Clear product descriptions make it easier
+                to search, compare and analyze petroleum products.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="page-footer">
+
+        <p>
+            © 2026 PetroVision | Petroleum Intelligence Platform
+        </p>
+
+        <span>
+            Product Management • Petroleum Products • Manufacturing Data
+        </span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

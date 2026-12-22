@@ -1,0 +1,881 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ product.name }} | PetroVision</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-main, #080f1c);
+            color: var(--text-main, #f1f5f9);
+            font-family: inherit;
+        }
+
+        /* MAIN PAGE */
+        .product-details-page {
+            width: 100%;
+            min-height: 100vh;
+            padding: 28px;
+        }
+
+        .details-wrapper {
+            width: 100%;
+            max-width: 1600px;
+            margin: auto;
+            min-width: 0;
+        }
+
+        /* TOPBAR */
+        .process-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .breadcrumb {
+            color: var(--text-muted, #94a3b8);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .breadcrumb a {
+            color: var(--primary, #20c6c8);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* PAGE HEADER */
+        .market-page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-label {
+            display: inline-block;
+            color: var(--primary, #20c6c8);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .market-page-header h1 {
+            color: var(--text-main, #f1f5f9);
+            font-size: 29px;
+            margin: 0 0 10px;
+        }
+
+        .market-page-header p {
+            color: var(--text-muted, #94a3b8);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* PRODUCT INTRO */
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+
+            padding: 32px;
+            margin-bottom: 35px;
+
+            background: linear-gradient(120deg, #111e30, #142c3c);
+            border: 1px solid var(--border-color, #24364c);
+            border-radius: 18px;
+
+            overflow: hidden;
+        }
+
+        .details-label {
+            color: var(--primary, #20c6c8);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .details-header h2 {
+            color: var(--text-main, #f1f5f9);
+            font-size: 27px;
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .details-header p {
+            color: var(--text-muted, #94a3b8);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 11px 19px;
+
+            color: var(--primary, #20c6c8);
+            background: rgba(32,198,200,0.12);
+            border: 1px solid rgba(32,198,200,0.3);
+            border-radius: 30px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* SECTIONS */
+        .details-section {
+            margin-bottom: 35px;
+        }
+
+        .section-header {
+            margin-bottom: 18px;
+        }
+
+        .section-header h2 {
+            color: var(--text-main, #f1f5f9);
+            font-size: 22px;
+            margin: 0 0 8px;
+        }
+
+        .section-header p {
+            color: var(--text-muted, #94a3b8);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* GENERAL CARDS */
+        .details-card {
+            padding: 25px;
+            background: var(--bg-card, #111e30);
+            border: 1px solid var(--border-color, #24364c);
+            border-radius: 15px;
+            min-width: 0;
+            transition: 0.3s ease;
+        }
+
+        .details-card:hover {
+            border-color: rgba(32,198,200,0.3);
+            transform: translateY(-2px);
+        }
+
+        .details-card h3 {
+            color: var(--text-main, #f1f5f9);
+            font-size: 18px;
+            margin: 0 0 20px;
+        }
+
+        /* PRODUCT INFORMATION */
+        .product-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .info-box {
+            padding: 21px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid var(--border-color, #24364c);
+            border-radius: 11px;
+            min-width: 0;
+            transition: 0.3s ease;
+        }
+
+        .info-box:hover {
+            border-color: rgba(32,198,200,0.35);
+            background: rgba(32,198,200,0.035);
+        }
+
+        .info-box h3 {
+            color: var(--primary, #20c6c8);
+            font-size: 14px;
+            margin: 0 0 13px;
+        }
+
+        .info-box p {
+            color: var(--text-muted, #94a3b8);
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .info-box strong {
+            color: var(--text-main, #f1f5f9);
+        }
+
+        /* PRICE STATISTICS */
+        .price-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .price-stat-card {
+            padding: 22px;
+
+            background: rgba(32,198,200,0.045);
+            border: 1px solid var(--border-color, #24364c);
+            border-radius: 12px;
+
+            min-width: 0;
+            transition: 0.3s ease;
+        }
+
+        .price-stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary, #20c6c8);
+            box-shadow: 0 8px 22px rgba(32,198,200,0.07);
+        }
+
+        .price-stat-card span {
+            display: block;
+            color: var(--text-muted, #94a3b8);
+            font-size: 12px;
+            margin-bottom: 13px;
+        }
+
+        .price-stat-card strong {
+            display: block;
+            color: var(--primary, #20c6c8);
+            font-size: 21px;
+            overflow-wrap: anywhere;
+        }
+
+        /* CHART */
+        .product-chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            max-height: 350px;
+            overflow: hidden;
+        }
+
+        .product-chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* NO DATA */
+        .no-data {
+            padding: 25px;
+            text-align: center;
+            color: var(--text-muted, #94a3b8);
+            background: rgba(255,255,255,0.025);
+            border: 1px dashed var(--border-color, #24364c);
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* PRICE HISTORY TABLE */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 10px;
+        }
+
+        .price-history-table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .price-history-table th {
+            padding: 15px;
+            color: var(--primary, #20c6c8);
+            background: #0b1728;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .price-history-table td {
+            padding: 14px 15px;
+            color: var(--text-muted, #94a3b8);
+            border-bottom: 1px solid var(--border-color, #24364c);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .price-history-table tbody tr:hover td {
+            background: rgba(32,198,200,0.04);
+        }
+
+        /* ACTION BUTTONS */
+        .details-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 5px;
+            margin-bottom: 35px;
+        }
+
+        .details-actions a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+
+            padding: 12px 19px;
+
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+
+            transition: 0.25s ease;
+        }
+
+        .back-btn {
+            color: var(--text-main, #f1f5f9);
+            background: var(--bg-card, #111e30);
+            border: 1px solid var(--border-color, #24364c);
+        }
+
+        .edit-btn {
+            color: #071521;
+            background: var(--primary, #20c6c8);
+            border: 1px solid var(--primary, #20c6c8);
+        }
+
+        .download-report-btn {
+            color: #071521;
+            background: var(--gold, #d6ad65);
+            border: 1px solid var(--gold, #d6ad65);
+        }
+
+        .details-actions a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        /* FOOTER */
+        .page-footer {
+            margin-top: 45px;
+            padding: 22px;
+            text-align: center;
+            color: var(--text-muted, #94a3b8);
+            border-top: 1px solid var(--border-color, #24364c);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1250px) {
+            .price-stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-details-page {
+                padding: 18px;
+            }
+
+            .details-header {
+                padding: 23px;
+            }
+
+            .product-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .market-page-header h1 {
+                font-size: 25px;
+            }
+
+            .details-header h2 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .product-details-page {
+                padding: 14px;
+            }
+
+            .details-header {
+                padding: 20px;
+            }
+
+            .details-card {
+                padding: 17px;
+            }
+
+            .price-stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .details-actions {
+                flex-direction: column;
+            }
+
+            .details-actions a {
+                width: 100%;
+            }
+
+            .product-chart-wrapper {
+                height: 280px;
+            }
+
+            .market-page-header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="product-details-page">
+
+    <main class="details-wrapper">
+
+        <!-- TOPBAR -->
+        <div class="process-topbar">
+
+            <div class="breadcrumb">
+                <a href="{{ url_for('home') }}">HOME</a>
+                &nbsp; / &nbsp;
+                <a href="{{ url_for('show_products') }}">PRODUCTS</a>
+                &nbsp; / &nbsp;
+                PRODUCT DETAILS
+            </div>
+
+        </div>
+
+        <!-- PAGE HEADER -->
+        <div class="market-page-header">
+
+            <span class="page-label">
+                PRODUCT INTELLIGENCE
+            </span>
+
+            <h1>Product Details</h1>
+
+            <p>
+                Explore product specifications, manufacturing information,
+                market prices and historical price movements.
+            </p>
+
+        </div>
+
+        <!-- PRODUCT INTRODUCTION -->
+        <div class="details-header">
+
+            <div>
+                <span class="details-label">
+                    PETROVISION PRODUCT DATABASE
+                </span>
+
+                <h2>{{ product.name }}</h2>
+
+                <p>
+                    Petroleum and Downstream Industry Product Information
+                </p>
+            </div>
+
+            <span class="category-badge">
+                {{ product.category }}
+            </span>
+
+        </div>
+
+        <!-- PRODUCT OVERVIEW -->
+        <section class="details-section">
+
+            <div class="section-header">
+                <h2>Product Overview</h2>
+                <p>Specifications and important information about this product.</p>
+            </div>
+
+            <div class="details-card">
+
+                <div class="product-info-grid">
+
+                    <div class="info-box">
+
+                        <h3>Product Information</h3>
+
+                        <p>
+                            <strong>Product Name:</strong>
+                            {{ product.name }}
+                        </p>
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ product.category }}
+                        </p>
+
+                    </div>
+
+                    <div class="info-box">
+
+                        <h3>Raw Materials</h3>
+
+                        <p>{{ product.raw_material }}</p>
+
+                    </div>
+
+                    <div class="info-box">
+
+                        <h3>Manufacturing Process</h3>
+
+                        <p>{{ product.manufacturing_process }}</p>
+
+                    </div>
+
+                    <div class="info-box">
+
+                        <h3>Applications</h3>
+
+                        <p>{{ product.uses }}</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PRICE STATISTICS -->
+        <section class="details-section">
+
+            <div class="section-header">
+                <h2>Price Statistics</h2>
+                <p>Latest and historical price summary for this product.</p>
+            </div>
+
+            <div class="details-card">
+
+                {% if price_records %}
+
+                <div class="price-stats-grid">
+
+                    <div class="price-stat-card">
+                        <span>Latest Price</span>
+
+                        <strong>
+                            {{ price_records[0].currency }}
+                            {{ "%.2f"|format(latest_price) }}
+                        </strong>
+                    </div>
+
+                    <div class="price-stat-card">
+                        <span>Highest Price</span>
+
+                        <strong>
+                            {{ price_records[0].currency }}
+                            {{ "%.2f"|format(highest_price) }}
+                        </strong>
+                    </div>
+
+                    <div class="price-stat-card">
+                        <span>Lowest Price</span>
+
+                        <strong>
+                            {{ price_records[0].currency }}
+                            {{ "%.2f"|format(lowest_price) }}
+                        </strong>
+                    </div>
+
+                    <div class="price-stat-card">
+                        <span>Average Price</span>
+
+                        <strong>
+                            {{ price_records[0].currency }}
+                            {{ "%.2f"|format(average_price) }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="no-data">
+                    No price statistics available for this product.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- HISTORICAL PRICE CHART -->
+        <section class="details-section">
+
+            <div class="section-header">
+                <h2>Historical Price Trend</h2>
+                <p>Visual representation of recorded product prices over time.</p>
+            </div>
+
+            <div class="details-card">
+
+                {% if price_records %}
+
+                <div class="product-chart-wrapper">
+
+                    <canvas
+                        id="productPriceChart"
+                        data-labels='{{ price_chart_labels | tojson }}'
+                        data-values='{{ price_chart_values | tojson }}'>
+                    </canvas>
+
+                </div>
+
+                {% else %}
+
+                <div class="no-data">
+                    No historical price data available for the chart.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- PRICE HISTORY TABLE -->
+        <section class="details-section">
+
+            <div class="section-header">
+                <h2>Historical Price Records</h2>
+                <p>Review the recorded prices, markets and data sources.</p>
+            </div>
+
+            <div class="details-card">
+
+                {% if price_records %}
+
+                <div class="table-responsive">
+
+                    <table class="price-history-table">
+
+                        <thead>
+                            <tr>
+                                <th>Market</th>
+                                <th>Price</th>
+                                <th>Unit</th>
+                                <th>Date</th>
+                                <th>Source</th>
+                                <th>Data Type</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in price_records %}
+
+                            <tr>
+
+                                <td>{{ record.market }}</td>
+
+                                <td>
+                                    {{ record.currency }}
+                                    {{ record.price }}
+                                </td>
+
+                                <td>{{ record.unit }}</td>
+
+                                <td>{{ record.recorded_date }}</td>
+
+                                <td>
+                                    {{ record.source or "Not specified" }}
+                                </td>
+
+                                <td>
+                                    {{ record.data_type or "Unknown" }}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="no-data">
+                    No price history is available for this product yet.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- ACTION BUTTONS -->
+        <div class="details-actions">
+
+            <a href="{{ url_for('show_products') }}"
+               class="back-btn">
+                ← Back to Products
+            </a>
+
+            <a href="{{ url_for('edit_product', product_id=product.id) }}"
+               class="edit-btn">
+                ✏ Edit Product
+            </a>
+
+            <a href="{{ url_for('download_product_report', product_id=product.id) }}"
+               class="download-report-btn">
+                ↓ Download Price Report
+            </a>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="page-footer">
+            © 2026 PetroVision | Petroleum Market Intelligence
+            <br>
+            Turning Oil Market Data into Intelligence
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("productPriceChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    let labels = [];
+    let values = [];
+
+    try {
+        labels = JSON.parse(canvas.dataset.labels || "[]");
+        values = JSON.parse(canvas.dataset.values || "[]");
+    } catch (error) {
+        console.error("Unable to read product chart data:", error);
+        return;
+    }
+
+    if (
+        !Array.isArray(labels) ||
+        !Array.isArray(values) ||
+        labels.length === 0 ||
+        values.length === 0
+    ) {
+        return;
+    }
+
+    new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Product Historical Prices",
+                data: values,
+                borderColor: "#20c6c8",
+                backgroundColor: "rgba(32,198,200,0.10)",
+                pointBackgroundColor: "#20c6c8",
+                pointBorderColor: "#20c6c8",
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderWidth: 3,
+                tension: 0.35,
+                fill: true
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: "#94a3b8"
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    ticks: {
+                        color: "#94a3b8"
+                    },
+                    grid: {
+                        color: "rgba(148,163,184,0.10)"
+                    },
+                    title: {
+                        display: true,
+                        text: "Price",
+                        color: "#f1f5f9"
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: "#94a3b8"
+                    },
+                    grid: {
+                        color: "rgba(148,163,184,0.06)"
+                    },
+                    title: {
+                        display: true,
+                        text: "Recorded Date",
+                        color: "#f1f5f9"
+                    }
+                }
+            }
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>
