@@ -119,19 +119,31 @@ def get_db_connection():
         app.logger.exception("Database connection failed.")
         return None
 
-
 @app.route("/db-test")
 def database_test():
+    connection = get_db_connection()
+
+    if connection is None:
+        return "Database Connection Failed. Check configuration.", 500
 
     try:
-        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT VERSION(), DATABASE()")
+        result = cursor.fetchone()
 
-        if connection.is_connected():
-            connection.close()
-            return "PetroVision Database Connected Successfully!"
+        cursor.close()
+        connection.close()
 
-    except mysql.connector.Error as error:
-        return f"Database Connection Failed: {error}"
+        return f"""
+        PetroVision Database Connected Successfully!
+        MySQL Version: {result[0]}
+        Database: {result[1]}
+        """
+
+    except Exception:
+        app.logger.exception("Database test failed.")
+        connection.close()
+        return "Database test failed.", 500
 
 
 products = [

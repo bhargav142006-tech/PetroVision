@@ -339,42 +339,55 @@ if (globalChartCanvas && typeof Chart !== "undefined") {
         )
 
         : new Date();
+function filterGlobalDates(dates, prices, range) {
 
-    // Filter dates according to selected range
-    function filterGlobalDates(dates, prices, range) {
+    if (range === "all") {
+        return { dates, prices };
+    }
 
-        if (range === "all") {
-            return { dates, prices };
+    const rangeDays = {
+        "1day": 1,
+        "7days": 7,
+        "30days": 30,
+        "6months": 180,
+        "1year": 365
+    };
+
+    const days = rangeDays[range];
+
+    if (!days) {
+        console.warn("Invalid date range:", range);
+        return { dates: [], prices: [] };
+    }
+
+    const cutoffDate = new Date(latestGlobalDate);
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+
+    const filteredDates = [];
+    const filteredPrices = [];
+
+    dates.forEach(function (date, index) {
+
+        const recordedDate = convertGlobalDate(date);
+
+        if (
+            !isNaN(recordedDate.getTime()) &&
+            recordedDate >= cutoffDate &&
+            recordedDate <= latestGlobalDate
+        ) {
+            filteredDates.push(date);
+            filteredPrices.push(prices[index]);
         }
 
-        const days = Number(range);
+    });
 
-        const cutoffDate = new Date(latestGlobalDate);
+    return {
+        dates: filteredDates,
+        prices: filteredPrices
+    };
 
-        cutoffDate.setDate(cutoffDate.getDate() - days);
+}
 
-        const filteredDates = [];
-        const filteredPrices = [];
-
-        dates.forEach(function (date, index) {
-
-            const recordedDate = convertGlobalDate(date);
-
-            if (recordedDate >= cutoffDate) {
-
-                filteredDates.push(date);
-                filteredPrices.push(prices[index]);
-
-            }
-
-        });
-
-        return {
-            dates: filteredDates,
-            prices: filteredPrices
-        };
-
-    }
 
     // Prepare chart data
     function prepareGlobalChartData(range) {

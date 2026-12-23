@@ -16,3 +16,6 @@ venv/
 
 # IDE settings
 .vscode/
+# Database certificates and backups
+certs/
+*.sql

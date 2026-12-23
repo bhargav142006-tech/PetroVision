@@ -30,9 +30,17 @@ if IS_PRODUCTION:
 
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "3306")),
     "user": os.getenv("DB_USER", "root"),
     "password": os.getenv("DB_PASSWORD", ""),
-    "database": os.getenv("DB_NAME", "petrovision")
+    "database": os.getenv("DB_NAME", "petrovision"),
 }
+
+if os.getenv("DB_SSL_CA"):
+    DB_CONFIG.update({
+        "ssl_ca": os.getenv("DB_SSL_CA"),
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True
+    })
 
 EIA_API_KEY = os.getenv("EIA_API_KEY")
