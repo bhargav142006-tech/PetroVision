@@ -149,3 +149,6 @@ http://127.0.0.1:5000
 ## 📌 Project Status
 
 Development and deployment preparation are ongoing. Features and documentation may be updated as the project evolves.
+## Screenshots
+
+![PetroVision - All 16 Screens](screenshots/Dashboard.png)
