@@ -22,7 +22,7 @@ PetroVision is a web-based petroleum market analysis application developed using
 - ## Project Screenshots
 
 ### Dashboard
-![PetroVision Dashboard](screenshot/Dashboard.png)
+![PetroVision Dashboard](screenshots/Dashboard.png)
 
 ## Technologies Used
 
