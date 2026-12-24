@@ -428,191 +428,57 @@ def fetch_historical_oil_prices():
         if not EIA_API_KEY:
             raise Exception("EIA API key is missing.")
 
+        cutoff_date = datetime.now().date() - timedelta(days=365)
+
+        # ==================================
+        # IMPORT WTI AND BRENT FROM EIA
+        # ==================================
+
         eia_series = {
             "WTI Crude Oil": "PET.RWTC.D",
             "Brent Crude Oil": "PET.RBRTE.D"
         }
 
-        cutoff_date = datetime.now().date() - timedelta(days=365)
+        for product_name, series_id in eia_series.items():
 
-        
-        # ==================================
-        # IMPORT DUBAI CRUDE FROM FRED API
-        # ==================================
+            url = f"https://api.eia.gov/v2/seriesid/{series_id}"
 
-        fred_api_key = os.getenv("FRED_API_KEY")
+            response = requests.get(
+                url,
+                params={
+                    "api_key": EIA_API_KEY,
+                    "length": 5000,
+                    "sort[0][column]": "period",
+                    "sort[0][direction]": "desc"
+                },
+                timeout=30
+            )
 
-        if not fred_api_key:
-            raise Exception("FRED API key is missing.")
+            if response.status_code == 403:
+                print("EIA error details:", response.text[:500])
 
-        fred_url = "https://api.stlouisfed.org/fred/series/observations"
+            response.raise_for_status()
 
-        response = None
+            api_data = response.json()
 
-        try:
-            for attempt in range(1, 4):
+            observations = api_data.get(
+                "response", {}
+            ).get("data", [])
 
-                try:
-                    print(f"FRED API connection attempt {attempt}/3...")
+            product_imported = 0
+            product_skipped = 0
 
-                    response = requests.get(
-                        fred_url,
-                        params={
-                            "series_id": "POILDUBUSDM",
-                            "api_key": fred_api_key,
-                            "file_type": "json",
-                            "observation_start": cutoff_date.isoformat(),
-                            "sort_order": "asc"
-                        },
-                        timeout=30
-                    )
-
-                    response.raise_for_status()
-
-                    fred_data = response.json()
-
-                    if "error_message" in fred_data:
-                        raise Exception(fred_data["error_message"])
-
-                    print("FRED API connection successful!")
-                    break
-
-                except requests.exceptions.RequestException as e:
-
-                    print(f"FRED attempt {attempt} failed: {e}")
-
-                    if attempt == 3:
-                        raise
-
-                    time.sleep(5)
-
-            observations = fred_data.get("observations", [])
-
-            dubai_imported = 0
-            dubai_skipped = 0
-
-            print("\n========== FRED IMPORT ==========")
-            print("Records received from FRED:", len(observations))
+            print("\n========== EIA IMPORT ==========")
+            print("Product:", product_name)
+            print("Records received:", len(observations))
+            print("Cutoff date:", cutoff_date)
 
             for item in observations:
 
-                date = item.get("date")
                 price = item.get("value")
+                date = item.get("period")
 
-                if not date or not price or price == ".":
-                    continue
-
-                observation_date = datetime.strptime(
-                    date, "%Y-%m-%d"
-                ).date()
-
-                cursor.execute("""
-                    INSERT INTO price_history
-                    (
-                        product_name, market, price,
-                        currency, unit, source,
-                        recorded_date, data_type
-                    )
-                    SELECT %s, %s, %s, %s, %s, %s, %s, %s
-                    WHERE NOT EXISTS (
-                        SELECT 1 FROM price_history
-                        WHERE product_name = %s
-                        AND market = %s
-                        AND recorded_date = %s
-                        AND source = %s
-                    )
-                """, (
-                    "Dubai Crude Oil",
-                    "Global",
-                    float(price),
-                    "USD",
-                    "barrel",
-                    "IMF via FRED",
-                    observation_date,
-                    "historical",
-                    "Dubai Crude Oil",
-                    "Global",
-                    observation_date,
-                    "IMF via FRED"
-                ))
-
-                if cursor.rowcount == 1:
-                    imported_count += 1
-                    dubai_imported += 1
-                else:
-                    skipped_count += 1
-                    dubai_skipped += 1
-
-            print("Dubai records imported:", dubai_imported)
-            print("Dubai duplicates skipped:", dubai_skipped)
-            print("=================================")
-
-        except requests.exceptions.RequestException as e:
-
-            print("Dubai/FRED API import skipped after retries:", e)
-
-
-        # ==================================
-        # IMPORT DUBAI CRUDE FROM FRED
-        # ==================================
-
-        fred_url = (
-            "https://fred.stlouisfed.org/graph/fredgraph.csv"
-            "?id=POILDUBUSDM"
-        )
-
-        response = None
-
-        try:
-            for attempt in range(1, 4):
-
-                try:
-                    print(
-                        f"FRED connection attempt {attempt}/3..."
-                    )
-
-                    response = requests.get(
-                        fred_url,
-                        headers={
-                            "User-Agent": "Mozilla/5.0 PetroVision/1.0"
-                        },
-                        timeout=60
-                    )
-
-                    response.raise_for_status()
-
-                    print("FRED connection successful!")
-                    break
-
-                except requests.exceptions.RequestException as e:
-
-                    print(
-                        f"FRED attempt {attempt} failed: {e}"
-                    )
-
-                    if attempt == 3:
-                        raise
-
-                    time.sleep(5)
-
-            # Process FRED data after successful connection
-
-            reader = csv.DictReader(
-                io.StringIO(response.text)
-            )
-
-            dubai_imported = 0
-            dubai_skipped = 0
-
-            print("\n========== FRED IMPORT ==========")
-            print("Records received from FRED")
-
-            for item in reader:
-
-                date = item.get("observation_date")
-                price = item.get("POILDUBUSDM")
-
-                if not date or not price or price == ".":
+                if not date or price is None:
                     continue
 
                 observation_date = datetime.strptime(
@@ -638,34 +504,172 @@ def fetch_historical_oil_prices():
                         AND source = %s
                     )
                 """, (
-                    "Dubai Crude Oil",
+                    product_name,
                     "Global",
                     float(price),
                     "USD",
                     "barrel",
-                    "IMF via FRED",
+                    "EIA API",
                     observation_date,
                     "historical",
-                    "Dubai Crude Oil",
+                    product_name,
                     "Global",
                     observation_date,
-                    "IMF via FRED"
+                    "EIA API"
                 ))
 
                 if cursor.rowcount == 1:
                     imported_count += 1
-                    dubai_imported += 1
+                    product_imported += 1
                 else:
                     skipped_count += 1
-                    dubai_skipped += 1
+                    product_skipped += 1
 
-            print("Dubai records imported:", dubai_imported)
-            print("Dubai duplicates skipped:", dubai_skipped)
-            print("=================================")
+            print("New records:", product_imported)
+            print("Duplicate records:", product_skipped)
+            print("================================")
 
-        except requests.exceptions.RequestException as e:
+        # ==================================
+        # IMPORT DUBAI CRUDE FROM FRED JSON API
+        # ==================================
 
-            print("Dubai/FRED import skipped after retries:", e)
+        fred_api_key = os.getenv("FRED_API_KEY")
+
+        if not fred_api_key:
+
+            print("Dubai import skipped: FRED API key is missing.")
+
+        else:
+
+            fred_url = (
+                "https://api.stlouisfed.org/fred/series/observations"
+            )
+
+            fred_data = None
+
+            try:
+
+                for attempt in range(1, 4):
+
+                    try:
+
+                        print(
+                            f"FRED API connection attempt {attempt}/3..."
+                        )
+
+                        response = requests.get(
+                            fred_url,
+                            params={
+                                "series_id": "POILDUBUSDM",
+                                "api_key": fred_api_key,
+                                "file_type": "json",
+                                "observation_start": cutoff_date.isoformat(),
+                                "sort_order": "asc"
+                            },
+                            timeout=30
+                        )
+
+                        response.raise_for_status()
+
+                        fred_data = response.json()
+
+                        if "error_message" in fred_data:
+                            raise ValueError(
+                                fred_data["error_message"]
+                            )
+
+                        print("FRED API connection successful!")
+                        break
+
+                    except requests.exceptions.RequestException as e:
+
+                        print(
+                            f"FRED attempt {attempt} failed: {e}"
+                        )
+
+                        if attempt == 3:
+                            raise
+
+                        time.sleep(5)
+
+                if fred_data is not None:
+
+                    observations = fred_data.get(
+                        "observations", []
+                    )
+
+                    dubai_imported = 0
+                    dubai_skipped = 0
+
+                    print("\n========== FRED IMPORT ==========")
+                    print(
+                        "Records received from FRED:",
+                        len(observations)
+                    )
+
+                    for item in observations:
+
+                        date = item.get("date")
+                        price = item.get("value")
+
+                        if not date or not price or price == ".":
+                            continue
+
+                        observation_date = datetime.strptime(
+                            date, "%Y-%m-%d"
+                        ).date()
+
+                        if observation_date < cutoff_date:
+                            continue
+
+                        cursor.execute("""
+                            INSERT INTO price_history
+                            (
+                                product_name, market, price,
+                                currency, unit, source,
+                                recorded_date, data_type
+                            )
+                            SELECT %s, %s, %s, %s, %s, %s, %s, %s
+                            WHERE NOT EXISTS (
+                                SELECT 1 FROM price_history
+                                WHERE product_name = %s
+                                AND market = %s
+                                AND recorded_date = %s
+                                AND source = %s
+                            )
+                        """, (
+                            "Dubai Crude Oil",
+                            "Global",
+                            float(price),
+                            "USD",
+                            "barrel",
+                            "IMF via FRED",
+                            observation_date,
+                            "historical",
+                            "Dubai Crude Oil",
+                            "Global",
+                            observation_date,
+                            "IMF via FRED"
+                        ))
+
+                        if cursor.rowcount == 1:
+                            imported_count += 1
+                            dubai_imported += 1
+                        else:
+                            skipped_count += 1
+                            dubai_skipped += 1
+
+                    print("Dubai records imported:", dubai_imported)
+                    print("Dubai duplicates skipped:", dubai_skipped)
+                    print("=================================")
+
+            except requests.exceptions.RequestException as e:
+
+                print("Dubai/FRED import skipped after retries:", e)
+
+            except ValueError as e:
+
+                print("Dubai/FRED API response error:", e)
 
         # ==================================
         # COMMIT AND DISPLAY SUMMARY
@@ -697,6 +701,7 @@ def fetch_historical_oil_prices():
 
         if connection and connection.is_connected():
             connection.close()
+
 
 @app.route("/import-historical-data", methods=["POST"])
 @login_required
