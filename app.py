@@ -408,6 +408,7 @@ price_history = [
     {"date": "2026-12-05", "product": "Petrol", "price": 99.00}
 ]
 
+
 def fetch_historical_oil_prices():
 
     connection = None
@@ -452,8 +453,10 @@ def fetch_historical_oil_prices():
                 },
                 timeout=30
             )
+
             if response.status_code == 403:
                 print("EIA error details:", response.text[:500])
+
             response.raise_for_status()
 
             api_data = response.json()
@@ -515,7 +518,6 @@ def fetch_historical_oil_prices():
                     "EIA API"
                 ))
 
-                # IMPORTANT: Count every record
                 if cursor.rowcount == 1:
                     imported_count += 1
                     product_imported += 1
@@ -526,11 +528,25 @@ def fetch_historical_oil_prices():
             print("New records:", product_imported)
             print("Duplicate records:", product_skipped)
             print("================================")
-            response = None
 
+        # ==================================
+        # IMPORT DUBAI CRUDE FROM FRED
+        # ==================================
+
+        fred_url = (
+            "https://fred.stlouisfed.org/graph/fredgraph.csv"
+            "?id=POILDUBUSDM"
+        )
+
+        response = None
+
+        try:
             for attempt in range(1, 4):
+
                 try:
-                    print(f"FRED connection attempt {attempt}/3...")
+                    print(
+                        f"FRED connection attempt {attempt}/3..."
+                    )
 
                     response = requests.get(
                         fred_url,
@@ -541,94 +557,92 @@ def fetch_historical_oil_prices():
                     )
 
                     response.raise_for_status()
+
                     print("FRED connection successful!")
                     break
 
                 except requests.exceptions.RequestException as e:
-                    print(f"FRED attempt {attempt} failed: {e}")
+
+                    print(
+                        f"FRED attempt {attempt} failed: {e}"
+                    )
 
                     if attempt == 3:
                         raise
 
                     time.sleep(5)
-                    print("FRED connection successful!")
-                    break
-    except requests.exceptions.RequestException as e:
-        print(f"FRED attempt {attempt} failed: {e}")
-        if attempt == 3:
-            raise
 
-        time.sleep(5)
+            # Process FRED data after successful connection
 
-        reader = csv.DictReader(
-            io.StringIO(response.text)
-        )
+            reader = csv.DictReader(
+                io.StringIO(response.text)
+            )
 
-        dubai_imported = 0
-        dubai_skipped = 0
+            dubai_imported = 0
+            dubai_skipped = 0
 
-        print("\n========== FRED IMPORT ==========")
-        print("Records received from FRED")
+            print("\n========== FRED IMPORT ==========")
+            print("Records received from FRED")
 
-        for item in reader:
+            for item in reader:
 
-            date = item.get("observation_date")
-            price = item.get("POILDUBUSDM")
+                date = item.get("observation_date")
+                price = item.get("POILDUBUSDM")
 
-            if not date or not price or price == ".":
-                continue
+                if not date or not price or price == ".":
+                    continue
 
-            observation_date = datetime.strptime(
-                date, "%Y-%m-%d"
-            ).date()
+                observation_date = datetime.strptime(
+                    date, "%Y-%m-%d"
+                ).date()
 
-            if observation_date < cutoff_date:
-                continue
+                if observation_date < cutoff_date:
+                    continue
 
-            cursor.execute("""
-                INSERT INTO price_history
-                (
-                    product_name, market, price,
-                    currency, unit, source,
-                    recorded_date, data_type
-                )
-                SELECT %s, %s, %s, %s, %s, %s, %s, %s
-                WHERE NOT EXISTS (
-                    SELECT 1 FROM price_history
-                    WHERE product_name = %s
-                    AND market = %s
-                    AND recorded_date = %s
-                    AND source = %s
-                )
-            """, (
-                "Dubai Crude Oil",
-                "Global",
-                float(price),
-                "USD",
-                "barrel",
-                "IMF via FRED",
-                observation_date,
-                "historical",
-                "Dubai Crude Oil",
-                "Global",
-                observation_date,
-                "IMF via FRED"
-            ))
+                cursor.execute("""
+                    INSERT INTO price_history
+                    (
+                        product_name, market, price,
+                        currency, unit, source,
+                        recorded_date, data_type
+                    )
+                    SELECT %s, %s, %s, %s, %s, %s, %s, %s
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM price_history
+                        WHERE product_name = %s
+                        AND market = %s
+                        AND recorded_date = %s
+                        AND source = %s
+                    )
+                """, (
+                    "Dubai Crude Oil",
+                    "Global",
+                    float(price),
+                    "USD",
+                    "barrel",
+                    "IMF via FRED",
+                    observation_date,
+                    "historical",
+                    "Dubai Crude Oil",
+                    "Global",
+                    observation_date,
+                    "IMF via FRED"
+                ))
 
-            if cursor.rowcount == 1:
-                imported_count += 1
-                dubai_imported += 1
-            else:
-                skipped_count += 1
-                dubai_skipped += 1
+                if cursor.rowcount == 1:
+                    imported_count += 1
+                    dubai_imported += 1
+                else:
+                    skipped_count += 1
+                    dubai_skipped += 1
 
-        print("Dubai records imported:", dubai_imported)
-        print("Dubai duplicates skipped:", dubai_skipped)
-        print("=================================")
+            print("Dubai records imported:", dubai_imported)
+            print("Dubai duplicates skipped:", dubai_skipped)
+            print("=================================")
 
-    except requests.exceptions.RequestException as e:
+        except requests.exceptions.RequestException as e:
 
-        print("Dubai/FRED import skipped:", e)
+            print("Dubai/FRED import skipped after retries:", e)
 
         # ==================================
         # COMMIT AND DISPLAY SUMMARY
