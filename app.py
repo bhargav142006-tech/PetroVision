@@ -20,6 +20,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 import math
 import os
+import time
 
 
 app = Flask(__name__)
@@ -525,97 +526,109 @@ def fetch_historical_oil_prices():
             print("New records:", product_imported)
             print("Duplicate records:", product_skipped)
             print("================================")
+            response = None
 
-        # ==================================
-        # IMPORT DUBAI CRUDE FROM FRED
-        # ==================================
+            for attempt in range(1, 4):
+                try:
+                    print(f"FRED connection attempt {attempt}/3...")
 
-        try:
-
-            fred_url = (
-                "https://fred.stlouisfed.org/graph/fredgraph.csv"
-                "?id=POILDUBUSDM"
-            )
-
-            response = requests.get(
-                fred_url,
-                headers={
-                    "User-Agent": "Mozilla/5.0 PetroVision/1.0"
-                },
-                timeout=60
-            )
-
-            response.raise_for_status()
-
-            reader = csv.DictReader(
-                io.StringIO(response.text)
-            )
-
-            dubai_imported = 0
-            dubai_skipped = 0
-
-            print("\n========== FRED IMPORT ==========")
-            print("Records received from FRED")
-
-            for item in reader:
-
-                date = item.get("observation_date")
-                price = item.get("POILDUBUSDM")
-
-                if not date or not price or price == ".":
-                    continue
-
-                observation_date = datetime.strptime(
-                    date, "%Y-%m-%d"
-                ).date()
-
-                if observation_date < cutoff_date:
-                    continue
-
-                cursor.execute("""
-                    INSERT INTO price_history
-                    (
-                        product_name, market, price,
-                        currency, unit, source,
-                        recorded_date, data_type
+                    response = requests.get(
+                        fred_url,
+                        headers={
+                            "User-Agent": "Mozilla/5.0 PetroVision/1.0"
+                        },
+                        timeout=60
                     )
-                    SELECT %s, %s, %s, %s, %s, %s, %s, %s
-                    WHERE NOT EXISTS (
-                        SELECT 1 FROM price_history
-                        WHERE product_name = %s
-                        AND market = %s
-                        AND recorded_date = %s
-                        AND source = %s
-                    )
-                """, (
-                    "Dubai Crude Oil",
-                    "Global",
-                    float(price),
-                    "USD",
-                    "barrel",
-                    "IMF via FRED",
-                    observation_date,
-                    "historical",
-                    "Dubai Crude Oil",
-                    "Global",
-                    observation_date,
-                    "IMF via FRED"
-                ))
 
-                if cursor.rowcount == 1:
-                    imported_count += 1
-                    dubai_imported += 1
-                else:
-                    skipped_count += 1
-                    dubai_skipped += 1
+                    response.raise_for_status()
+                    print("FRED connection successful!")
+                    break
 
-            print("Dubai records imported:", dubai_imported)
-            print("Dubai duplicates skipped:", dubai_skipped)
-            print("=================================")
+                except requests.exceptions.RequestException as e:
+                    print(f"FRED attempt {attempt} failed: {e}")
 
-        except requests.exceptions.RequestException as e:
+                    if attempt == 3:
+                        raise
 
-            print("Dubai/FRED import skipped:", e)
+                    time.sleep(5)
+                    print("FRED connection successful!")
+                    break
+    except requests.exceptions.RequestException as e:
+        print(f"FRED attempt {attempt} failed: {e}")
+        if attempt == 3:
+            raise
+
+        time.sleep(5)
+
+        reader = csv.DictReader(
+            io.StringIO(response.text)
+        )
+
+        dubai_imported = 0
+        dubai_skipped = 0
+
+        print("\n========== FRED IMPORT ==========")
+        print("Records received from FRED")
+
+        for item in reader:
+
+            date = item.get("observation_date")
+            price = item.get("POILDUBUSDM")
+
+            if not date or not price or price == ".":
+                continue
+
+            observation_date = datetime.strptime(
+                date, "%Y-%m-%d"
+            ).date()
+
+            if observation_date < cutoff_date:
+                continue
+
+            cursor.execute("""
+                INSERT INTO price_history
+                (
+                    product_name, market, price,
+                    currency, unit, source,
+                    recorded_date, data_type
+                )
+                SELECT %s, %s, %s, %s, %s, %s, %s, %s
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM price_history
+                    WHERE product_name = %s
+                    AND market = %s
+                    AND recorded_date = %s
+                    AND source = %s
+                )
+            """, (
+                "Dubai Crude Oil",
+                "Global",
+                float(price),
+                "USD",
+                "barrel",
+                "IMF via FRED",
+                observation_date,
+                "historical",
+                "Dubai Crude Oil",
+                "Global",
+                observation_date,
+                "IMF via FRED"
+            ))
+
+            if cursor.rowcount == 1:
+                imported_count += 1
+                dubai_imported += 1
+            else:
+                skipped_count += 1
+                dubai_skipped += 1
+
+        print("Dubai records imported:", dubai_imported)
+        print("Dubai duplicates skipped:", dubai_skipped)
+        print("=================================")
+
+    except requests.exceptions.RequestException as e:
+
+        print("Dubai/FRED import skipped:", e)
 
         # ==================================
         # COMMIT AND DISPLAY SUMMARY
