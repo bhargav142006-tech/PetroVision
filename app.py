@@ -449,7 +449,7 @@ def fetch_historical_oil_prices():
                     "sort[0][column]": "period",
                     "sort[0][direction]": "desc"
                 },
-                timeout=30
+                timeout=60
             )
             if response.status_code == 403:
                 print("EIA error details:", response.text[:500])
