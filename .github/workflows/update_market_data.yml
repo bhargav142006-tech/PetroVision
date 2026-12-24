@@ -40,5 +40,6 @@ jobs:
           DB_NAME: ${{ secrets.DB_NAME }}
           DB_SSL_CA: ${{ github.workspace }}/aiven-ca.pem
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           python run_market_update.py
