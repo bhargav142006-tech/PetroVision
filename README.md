@@ -1,154 +1,92 @@
-# PetroVision – Petroleum Market Analysis & Price Prediction
+# PetroVision – Petroleum Market Analysis & Prediction
 
-PetroVision is a web-based petroleum market analysis application developed using Python, Flask, and MySQL. It provides information about petroleum products, market prices, manufacturing processes, price comparisons, and market analysis.
+**Live Demo:** https://petrovision.onrender.com
 
-## 🚀 Features
+**GitHub Repository:** https://github.com/bhargav142006-tech/PetroVision
+
+## About the Project
+
+PetroVision is a web-based petroleum market analysis application developed using Python Flask and MySQL. It helps users explore petroleum-derived products, monitor Indian and global petroleum markets, visualize price trends, and view price predictions.
+
+## Key Features
 
 - **Dashboard:** Overview of petroleum market information.
-- **Product Management:** Add, view, edit, search, and manage petroleum products.
-- **Manufacturing Process:** Explore petroleum product processing information.
-- **India Market:** View Indian petroleum market information.
-- **Global Market:** Explore global petroleum market prices.
-- **Price Comparison:** Compare petroleum product prices.
-- **Market Analysis:** Analyze petroleum market data.
-- **Price Prediction:** Explore petroleum price prediction.
-- **Historical Reports:** View historical market information.
-- **User Authentication:** User registration and login.
-- **Admin Dashboard:** Manage users and administrative activities.
-- **Notifications:** View application notifications.
+- **Product Management:** Explore and search petroleum-derived products.
+- **Global Market:** View global crude oil and petroleum market prices.
+- **India Market:** Explore Indian petroleum market information.
+- **Price Prediction:** Analyze historical prices and predicted trends.
+- **Market Analysis:** Explore petroleum price trends.
+- **Comparison:** Compare petroleum market information.
+- **Reports:** Access market reports.
+- **Processing Information:** Learn about petroleum processing.
+- ## Project Screenshots
 
-## 🛠️ Technologies Used
+### Dashboard
+![PetroVision Dashboard](screenshots/Dashboard.png)
 
-| Technology | Purpose |
+## Technologies Used
+
+| Category | Technology |
 |---|---|
-| Python | Backend programming |
-| Flask | Web application framework |
-| MySQL | Database management |
-| HTML5 | Web page structure |
-| CSS3 | Styling and design |
-| JavaScript | Frontend interactivity |
-| Chart.js | Data visualization |
-| Bootstrap (if used) | Responsive interface |
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, Flask |
+| Database | MySQL |
+| Database Hosting | Aiven |
+| Charts | Chart.js |
+| Version Control | Git, GitHub |
+| Deployment | Render |
 
-## 📁 Project Structure
+## Database
 
-```text
-PetroVision/
-│
-├── app.py
-├── config.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-│
-├── static/
-│   ├── css/
-│   │   ├── style.css
-│   │   └── style_backup.css
-│   └── js/
-│       └── script.js
-│
-└── templates/
-    ├── index.html
-    ├── login.html
-    ├── register.html
-    ├── products.html
-    ├── global_market.html
-    ├── india-market.html
-    ├── analysis.html
-    ├── prediction.html
-    ├── reports.html
-    └── ...
-```
+PetroVision uses MySQL hosted on Aiven for cloud database storage.
 
-## ⚙️ Installation and Setup
+## Live Deployment
 
-### 1. Clone the repository
+The application is deployed on Render:
+
+https://petrovision.onrender.com
+
+## Installation and Setup
+
+1. Clone the repository:
 
 ```bash
 git clone https://github.com/bhargav142006-tech/PetroVision.git
 ```
 
-### 2. Navigate to the project folder
+2. Open the project folder:
 
 ```bash
 cd PetroVision
 ```
 
-### 3. Create a virtual environment
+3. Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-### 4. Activate the virtual environment
-
-Windows:
+4. Activate it on Windows:
 
 ```bash
 venv\Scripts\activate
 ```
 
-### 5. Install dependencies
+5. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Configure environment variables
+6. Configure your database credentials using environment variables. Never upload passwords or secret keys to GitHub.
 
-Create a `.env` file in the project root directory.
+7. Run the application using the project's Flask entry point.
 
-Add the following variables with your own local configuration:
+## Project Objective
 
-```env
-FLASK_SECRET_KEY=your_secret_key
-FLASK_ENV=development
+The objective of PetroVision is to provide a centralized platform for exploring petroleum products, understanding market price movements, and analyzing petroleum market trends.
 
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=petrovision
+## Author
 
-EIA_API_KEY=your_api_key
-```
+Developed as a personal academic and portfolio project.
 
-Never upload your `.env` file or expose passwords and API keys publicly.
-
-### 7. Configure MySQL
-
-- Start MySQL using XAMPP or your installed MySQL server.
-- Create the `petrovision` database.
-- Import or create the database tables required by the application.
-
-### 8. Run the application
-
-```bash
-python app.py
-```
-
-Open your browser:
-
-```text
-http://127.0.0.1:5000
-```
-
-## 🔐 Security
-
-- Environment variables are used for sensitive configuration.
-- `.env` is excluded from Git tracking.
-- User authentication is implemented.
-- CSRF protection is configured.
-
-## 👨‍💻 Developer
-
-**GitHub:** [bhargav142006-tech](https://github.com/bhargav142006-tech)
-
-**Project Repository:** [PetroVision](https://github.com/bhargav142006-tech/PetroVision)
-
-## 📌 Project Status
-
-Development and deployment preparation are ongoing. Features and documentation may be updated as the project evolves.
-## Screenshots
-
-![PetroVision - All 16 Screens](screenshots/Dashboard.png)
