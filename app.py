@@ -451,7 +451,8 @@ def fetch_historical_oil_prices():
                 },
                 timeout=30
             )
-
+            if response.status_code == 403:
+                print("EIA error details:", response.text[:500])
             response.raise_for_status()
 
             api_data = response.json()
