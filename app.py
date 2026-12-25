@@ -415,13 +415,15 @@ price_history = [
 # INCREMENTAL DAILY UPDATE VERSION
 # =====================================================
 
+
 def fetch_historical_oil_prices():
 
     connection = None
     cursor = None
 
     imported_count = 0
-    skipped_count = 0
+    updated_count = 0
+    unchanged_count = 0
 
     # ---------------------------------------------
     # CONFIGURATION
@@ -442,11 +444,11 @@ def fetch_historical_oil_prices():
     try:
 
         print("\n==========================================")
-        print("GLOBAL MARKET - INCREMENTAL DATA IMPORT")
+        print("GLOBAL MARKET - DATA IMPORT AND CORRECTION")
         print("==========================================")
 
         # ---------------------------------------------
-        # 1. CONNECT TO DATABASE
+        # 1. DATABASE CONNECTION
         # ---------------------------------------------
 
         connection = get_db_connection()
@@ -459,14 +461,114 @@ def fetch_historical_oil_prices():
         print("Database connected successfully.")
 
         # ---------------------------------------------
-        # 2. CHECK EIA API KEY
+        # 2. COMMON SAVE FUNCTION
+        # ---------------------------------------------
+
+        def save_price(
+            product_name,
+            price,
+            observation_date,
+            source
+        ):
+
+            nonlocal imported_count
+            nonlocal updated_count
+            nonlocal unchanged_count
+
+            cursor.execute("""
+                SELECT price
+                FROM price_history
+                WHERE product_name = %s
+                  AND market = 'Global'
+                  AND recorded_date = %s
+                  AND source = %s
+            """, (
+                product_name,
+                observation_date,
+                source
+            ))
+
+            existing_records = cursor.fetchall()
+
+            # -----------------------------------------
+            # INSERT NEW RECORD
+            # -----------------------------------------
+
+            if not existing_records:
+
+                cursor.execute("""
+                    INSERT INTO price_history
+                    (
+                        product_name,
+                        market,
+                        price,
+                        currency,
+                        unit,
+                        source,
+                        recorded_date,
+                        data_type
+                    )
+                    VALUES (
+                        %s, %s, %s, %s,
+                        %s, %s, %s, %s
+                    )
+                """, (
+                    product_name,
+                    "Global",
+                    price,
+                    "USD",
+                    "barrel",
+                    source,
+                    observation_date,
+                    "historical"
+                ))
+
+                imported_count += 1
+
+                return "inserted"
+
+            # -----------------------------------------
+            # CHECK WHETHER PRICE HAS CHANGED
+            # -----------------------------------------
+
+            old_price = float(existing_records[0][0])
+
+            if abs(old_price - price) > 0.000001:
+
+                # Update all matching duplicate records,
+                # if any already exist.
+
+                cursor.execute("""
+                    UPDATE price_history
+                    SET price = %s
+                    WHERE product_name = %s
+                      AND market = 'Global'
+                      AND recorded_date = %s
+                      AND source = %s
+                """, (
+                    price,
+                    product_name,
+                    observation_date,
+                    source
+                ))
+
+                updated_count += 1
+
+                return "updated"
+
+            unchanged_count += 1
+
+            return "unchanged"
+
+        # ---------------------------------------------
+        # 3. EIA API KEY
         # ---------------------------------------------
 
         if not EIA_API_KEY:
             raise Exception("EIA API key is missing.")
 
         # ---------------------------------------------
-        # 3. IMPORT WTI AND BRENT FROM EIA API V2
+        # 4. EIA IMPORT - WTI AND BRENT
         # ---------------------------------------------
 
         eia_series = {
@@ -480,7 +582,6 @@ def fetch_historical_oil_prices():
             print("Product:", product_name)
             print("Series:", series_id)
 
-            # Find latest date already stored for this product.
             cursor.execute("""
                 SELECT MAX(recorded_date)
                 FROM price_history
@@ -498,7 +599,6 @@ def fetch_historical_oil_prices():
             if isinstance(latest_stored_date, datetime):
                 latest_stored_date = latest_stored_date.date()
 
-            # Use a 7-day overlap to recheck recent observations.
             if latest_stored_date:
 
                 start_date = max(
@@ -511,8 +611,6 @@ def fetch_historical_oil_prices():
 
             else:
 
-                # First import: preserve the previous
-                # one-year historical import behavior.
                 start_date = cutoff_date
 
             end_date = datetime.now().date()
@@ -522,7 +620,7 @@ def fetch_historical_oil_prices():
             print("Fetching until:", end_date)
 
             # -----------------------------------------
-            # REQUEST EIA API V2
+            # EIA API REQUEST
             # -----------------------------------------
 
             response = requests.get(
@@ -555,16 +653,14 @@ def fetch_historical_oil_prices():
                 .get("data", [])
             )
 
-            print(
-                "Records received:",
-                len(observations)
-            )
+            print("Records received:", len(observations))
 
-            product_imported = 0
-            product_skipped = 0
+            eia_inserted = 0
+            eia_updated = 0
+            eia_unchanged = 0
 
             # -----------------------------------------
-            # PROCESS EIA OBSERVATIONS
+            # PROCESS EIA DATA
             # -----------------------------------------
 
             for item in observations:
@@ -581,74 +677,38 @@ def fetch_historical_oil_prices():
                 ).date()
 
                 try:
-
                     price = float(price)
 
                 except (TypeError, ValueError):
-
                     continue
 
                 if not math.isfinite(price) or price <= 0:
                     continue
 
-                # -------------------------------------
-                # INSERT ONLY NEW RECORDS
-                # -------------------------------------
-
-                cursor.execute("""
-                    INSERT INTO price_history
-                    (
-                        product_name,
-                        market,
-                        price,
-                        currency,
-                        unit,
-                        source,
-                        recorded_date,
-                        data_type
-                    )
-                    SELECT
-                        %s, %s, %s, %s,
-                        %s, %s, %s, %s
-                    WHERE NOT EXISTS (
-                        SELECT 1
-                        FROM price_history
-                        WHERE product_name = %s
-                          AND market = %s
-                          AND recorded_date = %s
-                          AND source = %s
-                    )
-                """, (
+                result = save_price(
                     product_name,
-                    "Global",
                     price,
-                    "USD",
-                    "barrel",
-                    "EIA API",
-                    observation_date,
-                    "historical",
-                    product_name,
-                    "Global",
                     observation_date,
                     "EIA API"
-                ))
+                )
 
-                if cursor.rowcount == 1:
+                if result == "inserted":
+                    eia_inserted += 1
 
-                    imported_count += 1
-                    product_imported += 1
+                elif result == "updated":
+                    eia_updated += 1
 
                 else:
+                    eia_unchanged += 1
 
-                    skipped_count += 1
-                    product_skipped += 1
+            print("New records:", eia_inserted)
+            print("Corrected records:", eia_updated)
+            print("Unchanged records:", eia_unchanged)
 
-            print("New records:", product_imported)
-            print("Duplicate records:", product_skipped)
             print("================================")
 
         # ---------------------------------------------
-        # 4. IMPORT DUBAI CRUDE FROM FRED
+        # 5. FRED API - DUBAI CRUDE
         # ---------------------------------------------
 
         fred_api_key = os.getenv("FRED_API_KEY")
@@ -664,213 +724,144 @@ def fetch_historical_oil_prices():
 
             fred_data = None
 
-            try:
+            for attempt in range(1, 4):
 
-                for attempt in range(1, 4):
+                try:
+
+                    print(
+                        f"\nFRED API connection attempt "
+                        f"{attempt}/3..."
+                    )
+
+                    response = requests.get(
+                        fred_url,
+                        params={
+                            "series_id": "POILDUBUSDM",
+                            "api_key": fred_api_key,
+                            "file_type": "json",
+                            "observation_start": (
+                                cutoff_date.isoformat()
+                            ),
+                            "sort_order": "asc"
+                        },
+                        timeout=30
+                    )
+
+                    response.raise_for_status()
+
+                    fred_data = response.json()
+
+                    if "error_message" in fred_data:
+                        raise ValueError(
+                            fred_data["error_message"]
+                        )
+
+                    print("FRED API connection successful!")
+
+                    break
+
+                except requests.exceptions.RequestException as error:
+
+                    print(
+                        f"FRED attempt {attempt} failed: {error}"
+                    )
+
+                    if attempt == 3:
+                        raise
+
+                    time.sleep(5)
+
+            # -----------------------------------------
+            # PROCESS FRED OBSERVATIONS
+            # -----------------------------------------
+
+            if fred_data is not None:
+
+                observations = fred_data.get(
+                    "observations",
+                    []
+                )
+
+                print("\n========== FRED IMPORT ==========")
+
+                print(
+                    "Records received from FRED:",
+                    len(observations)
+                )
+
+                dubai_inserted = 0
+                dubai_updated = 0
+                dubai_unchanged = 0
+
+                for item in observations:
+
+                    date = item.get("date")
+                    price = item.get("value")
+
+                    if (
+                        not date
+                        or price is None
+                        or price == "."
+                    ):
+                        continue
+
+                    observation_date = datetime.strptime(
+                        date,
+                        "%Y-%m-%d"
+                    ).date()
 
                     try:
+                        price = float(price)
 
-                        print(
-                            f"\nFRED API connection attempt "
-                            f"{attempt}/3..."
-                        )
+                    except (TypeError, ValueError):
+                        continue
 
-                        response = requests.get(
-                            fred_url,
-                            params={
-                                "series_id": "POILDUBUSDM",
-                                "api_key": fred_api_key,
-                                "file_type": "json",
-                                "observation_start": (
-                                    cutoff_date.isoformat()
-                                ),
-                                "sort_order": "asc"
-                            },
-                            timeout=30
-                        )
+                    if not math.isfinite(price) or price <= 0:
+                        continue
 
-                        response.raise_for_status()
-
-                        fred_data = response.json()
-
-                        if "error_message" in fred_data:
-
-                            raise ValueError(
-                                fred_data["error_message"]
-                            )
-
-                        print(
-                            "FRED API connection successful!"
-                        )
-
-                        break
-
-                    except requests.exceptions.RequestException as error:
-
-                        print(
-                            f"FRED attempt {attempt} failed: "
-                            f"{error}"
-                        )
-
-                        if attempt == 3:
-                            raise
-
-                        time.sleep(5)
-
-                if fred_data is not None:
-
-                    observations = fred_data.get(
-                        "observations",
-                        []
+                    result = save_price(
+                        "Dubai Crude Oil",
+                        price,
+                        observation_date,
+                        "IMF via FRED"
                     )
 
-                    dubai_imported = 0
-                    dubai_skipped = 0
+                    if result == "inserted":
+                        dubai_inserted += 1
 
-                    print("\n========== FRED IMPORT ==========")
+                    elif result == "updated":
+                        dubai_updated += 1
 
-                    print(
-                        "Records received from FRED:",
-                        len(observations)
-                    )
+                    else:
+                        dubai_unchanged += 1
 
-                    for item in observations:
+                print("New records:", dubai_inserted)
+                print("Corrected records:", dubai_updated)
+                print("Unchanged records:", dubai_unchanged)
 
-                        date = item.get("date")
-                        price = item.get("value")
-
-                        if (
-                            not date
-                            or price is None
-                            or price == "."
-                        ):
-                            continue
-
-                        observation_date = datetime.strptime(
-                            date,
-                            "%Y-%m-%d"
-                        ).date()
-
-                        try:
-
-                            price = float(price)
-
-                        except (TypeError, ValueError):
-
-                            continue
-
-                        if not math.isfinite(price) or price <= 0:
-                            continue
-
-                        # ---------------------------------
-                        # INSERT DUBAI RECORD
-                        # ---------------------------------
-
-                        cursor.execute("""
-                            INSERT INTO price_history
-                            (
-                                product_name,
-                                market,
-                                price,
-                                currency,
-                                unit,
-                                source,
-                                recorded_date,
-                                data_type
-                            )
-                            SELECT
-                                %s, %s, %s, %s,
-                                %s, %s, %s, %s
-                            WHERE NOT EXISTS (
-                                SELECT 1
-                                FROM price_history
-                                WHERE product_name = %s
-                                  AND market = %s
-                                  AND recorded_date = %s
-                                  AND source = %s
-                            )
-                        """, (
-                            "Dubai Crude Oil",
-                            "Global",
-                            price,
-                            "USD",
-                            "barrel",
-                            "IMF via FRED",
-                            observation_date,
-                            "historical",
-                            "Dubai Crude Oil",
-                            "Global",
-                            observation_date,
-                            "IMF via FRED"
-                        ))
-
-                        if cursor.rowcount == 1:
-
-                            imported_count += 1
-                            dubai_imported += 1
-
-                        else:
-
-                            skipped_count += 1
-                            dubai_skipped += 1
-
-                    print(
-                        "Dubai records imported:",
-                        dubai_imported
-                    )
-
-                    print(
-                        "Dubai duplicates skipped:",
-                        dubai_skipped
-                    )
-
-                    print("=================================")
-
-            except requests.exceptions.RequestException as error:
-
-                print(
-                    "Dubai/FRED import failed after retries:",
-                    error
-                )
-
-                raise
-
-            except ValueError as error:
-
-                print(
-                    "Dubai/FRED API response error:",
-                    error
-                )
-
-                raise
+                print("=================================")
 
         # ---------------------------------------------
-        # 5. COMMIT DATABASE CHANGES
+        # 6. COMMIT DATABASE CHANGES
         # ---------------------------------------------
 
         connection.commit()
 
         # ---------------------------------------------
-        # 6. FINAL SUMMARY
+        # 7. FINAL SUMMARY
         # ---------------------------------------------
 
         print("\n==========================================")
         print("GLOBAL MARKET IMPORT SUMMARY")
         print("==========================================")
 
-        print(
-            "New records imported:",
-            imported_count
-        )
-
-        print(
-            "Duplicate records skipped:",
-            skipped_count
-        )
+        print("New records imported:", imported_count)
+        print("Existing records corrected:", updated_count)
+        print("Unchanged records skipped:", unchanged_count)
 
         print(
             "Total processed:",
-            imported_count + skipped_count
+            imported_count + updated_count + unchanged_count
         )
 
         print("==========================================")
