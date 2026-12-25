@@ -22,7 +22,9 @@
             margin: 0;
         }
 
-        /* TOP NAVIGATION */
+        /* =========================
+           NAVIGATION
+        ========================= */
 
         .top-navigation {
             width: 100%;
@@ -40,7 +42,6 @@
 
         .nav-brand {
             flex-shrink: 0;
-            text-decoration: none;
         }
 
         .nav-brand h2 {
@@ -71,7 +72,7 @@
             border-radius: 7px;
             font-size: 12px;
             font-weight: 600;
-            transition: 0.2s ease;
+            transition: 0.2s;
             white-space: nowrap;
         }
 
@@ -81,10 +82,6 @@
             background: rgba(32, 198, 200, 0.10);
         }
 
-        .notification-link {
-            position: relative;
-        }
-
         .notification-badge {
             display: inline-flex;
             align-items: center;
@@ -92,7 +89,6 @@
             min-width: 17px;
             height: 17px;
             padding: 0 4px;
-            margin-left: 3px;
             border-radius: 20px;
             background: #ef4444;
             color: white;
@@ -133,21 +129,17 @@
             cursor: pointer;
         }
 
-        .logout-btn:hover {
-            background: rgba(239, 68, 68, 0.18);
-        }
-
-        /* MAIN PAGE */
+        /* =========================
+           MAIN LAYOUT
+        ========================= */
 
         .main {
-            margin-left: 0 !important;
-            width: 100% !important;
+            width: 100%;
             min-height: 100vh;
         }
 
         .dashboard-content {
             padding: 28px;
-            min-width: 0;
             max-width: 1600px;
             margin: auto;
         }
@@ -156,9 +148,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
             margin-bottom: 30px;
-            flex-wrap: wrap;
         }
 
         .dashboard-breadcrumb {
@@ -167,7 +157,9 @@
             letter-spacing: 1px;
         }
 
-        /* WELCOME SECTION */
+        /* =========================
+           WELCOME SECTION
+        ========================= */
 
         .premium-welcome {
             display: flex;
@@ -179,14 +171,14 @@
             background: linear-gradient(120deg, #111e30, #142c3c);
             border: 1px solid var(--border-color);
             border-radius: 18px;
-            overflow: hidden;
         }
 
         .welcome-content {
             max-width: 750px;
         }
 
-        .welcome-tag {
+        .welcome-tag,
+        .section-tag {
             color: var(--primary);
             font-size: 11px;
             font-weight: 700;
@@ -199,7 +191,9 @@
             margin: 12px 0;
         }
 
-        .welcome-content p {
+        .welcome-content p,
+        .dashboard-section-heading p,
+        .chart-heading p {
             color: var(--text-muted);
             font-size: 14px;
             line-height: 1.8;
@@ -220,7 +214,7 @@
             font-size: 12px;
             font-weight: 700;
             text-decoration: none;
-            transition: 0.2s ease;
+            transition: 0.2s;
         }
 
         .primary-action {
@@ -247,7 +241,6 @@
             min-width: 190px;
             padding: 15px;
             color: var(--primary);
-            opacity: 0.9;
         }
 
         .welcome-decoration span {
@@ -267,17 +260,12 @@
             margin-top: 8px;
         }
 
-        /* SECTION HEADINGS */
+        /* =========================
+           SECTION HEADINGS
+        ========================= */
 
         .dashboard-section-heading {
             margin-bottom: 23px;
-        }
-
-        .section-tag {
-            color: var(--primary);
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
         }
 
         .dashboard-section-heading h2 {
@@ -286,13 +274,83 @@
             margin: 9px 0;
         }
 
-        .dashboard-section-heading p {
-            color: var(--text-muted);
-            font-size: 13px;
-            line-height: 1.7;
+        /* =========================
+           MARKET STATISTICS
+        ========================= */
+
+        .live-statistics {
+            margin: 35px 0 40px;
         }
 
-        /* DASHBOARD CARDS */
+        .live-statistics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .live-stat-card {
+            padding: 23px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            transition: 0.25s;
+            min-width: 0;
+        }
+
+        .live-stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .live-stat-icon {
+            font-size: 25px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .live-stat-label {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+
+        .live-stat-value {
+            color: var(--text-main);
+            font-size: 25px;
+            font-weight: 700;
+            margin-top: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .live-stat-note {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .live-stat-change {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .change-up {
+            color: #22c55e;
+        }
+
+        .change-down {
+            color: #ef4444;
+        }
+
+        .change-stable {
+            color: #94a3b8;
+        }
+
+        /* =========================
+           PLATFORM CARDS
+        ========================= */
 
         .premium-dashboard-cards {
             display: grid;
@@ -303,12 +361,11 @@
         .premium-card {
             display: block;
             padding: 23px;
-            min-width: 0;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 15px;
             text-decoration: none;
-            transition: 0.25s ease;
+            transition: 0.25s;
         }
 
         .premium-card:hover {
@@ -327,7 +384,6 @@
             color: var(--primary);
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 0.8px;
         }
 
         .premium-card h2 {
@@ -351,7 +407,9 @@
             margin-top: 12px;
         }
 
-        /* CHART SECTION */
+        /* =========================
+           CHART
+        ========================= */
 
         .premium-chart-container {
             margin-top: 40px;
@@ -376,13 +434,7 @@
             margin: 9px 0;
         }
 
-        .chart-heading p {
-            color: var(--text-muted);
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .demo-badge {
+        .live-badge {
             padding: 7px 12px;
             border-radius: 20px;
             background: rgba(32, 198, 200, 0.10);
@@ -391,14 +443,41 @@
             font-weight: 700;
         }
 
+        .dashboard-chart-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-chart-controls label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .dashboard-chart-controls select {
+            min-width: 170px;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .dashboard-chart-controls select:focus {
+            border-color: var(--primary);
+        }
+
         .dashboard-chart-wrapper {
             position: relative;
             width: 100%;
             height: 320px;
-        }
-
-        .dashboard-chart-wrapper canvas {
-            max-width: 100%;
         }
 
         .note {
@@ -408,7 +487,162 @@
             margin-top: 15px;
         }
 
-        /* QUICK ACCESS */
+        /* =========================
+           AUTOMATED MARKET SUMMARY
+        ========================= */
+
+        .dashboard-summary-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+        }
+
+        .dashboard-summary-heading {
+            margin-bottom: 22px;
+        }
+
+        .dashboard-summary-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .dashboard-summary-heading p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .dashboard-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .dashboard-summary-card {
+            padding: 20px;
+            background: rgba(128, 128, 128, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .dashboard-summary-card span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-summary-card h3 {
+            color: var(--text-main);
+            font-size: 20px;
+            margin: 0 0 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .dashboard-summary-card p {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* =========================
+           HISTORICAL PRICE SUMMARY
+        ========================= */
+
+        .summary-section {
+            margin-top: 35px;
+            margin-bottom: 40px;
+        }
+
+        .summary-section-heading {
+            margin-bottom: 22px;
+        }
+
+        .summary-section-heading h2 {
+            color: var(--text-main);
+            font-size: 22px;
+            margin: 9px 0;
+        }
+
+        .summary-section-heading p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 24px;
+            transition: 0.25s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+        }
+
+        .brent-card {
+            border-top: 4px solid #2563eb;
+        }
+
+        .wti-card {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .summary-card h3 {
+            color: var(--text-main);
+            font-size: 18px;
+            margin: 0 0 18px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item span {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .summary-item strong {
+            color: var(--text-main);
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-description {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 15px;
+        }
+
+        /* =========================
+           QUICK ACCESS
+        ========================= */
 
         .quick-access-section {
             margin-top: 40px;
@@ -430,7 +664,7 @@
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
-            transition: 0.2s ease;
+            transition: 0.2s;
         }
 
         .quick-access-grid a:hover {
@@ -439,7 +673,9 @@
             transform: translateY(-3px);
         }
 
-        /* FOOTER */
+        /* =========================
+           FOOTER
+        ========================= */
 
         .dashboard-footer {
             margin-top: 45px;
@@ -451,7 +687,9 @@
             line-height: 1.8;
         }
 
-        /* RESPONSIVE */
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
 
         @media (max-width: 1250px) {
             .top-navigation {
@@ -467,7 +705,12 @@
                 align-self: flex-end;
             }
 
-            .quick-access-grid {
+            .quick-access-grid,
+            .dashboard-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .live-statistics-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
@@ -480,7 +723,6 @@
 
             .nav-links {
                 width: 100%;
-                gap: 4px;
             }
 
             .nav-links a {
@@ -496,10 +738,6 @@
                 grid-template-columns: 1fr;
             }
 
-            .dashboard-chart-wrapper {
-                height: 300px;
-            }
-
             .premium-welcome {
                 padding: 23px;
             }
@@ -511,6 +749,10 @@
             .welcome-decoration strong {
                 font-size: 27px;
             }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 520px) {
@@ -518,14 +760,15 @@
                 padding: 14px;
             }
 
-            .quick-access-grid {
+            .quick-access-grid,
+            .live-statistics-grid,
+            .dashboard-summary-grid {
                 grid-template-columns: 1fr;
             }
 
             .premium-welcome {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 10px;
             }
 
             .welcome-content h1 {
@@ -545,16 +788,27 @@
                 align-self: flex-start;
             }
 
-            .dashboard-breadcrumb {
-                font-size: 10px;
-            }
-
             .dashboard-chart-wrapper {
                 height: 260px;
             }
 
-            .premium-chart-container {
+            .premium-chart-container,
+            .dashboard-summary-section {
                 padding: 17px;
+            }
+
+            .dashboard-chart-controls {
+                justify-content: flex-start;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .dashboard-chart-controls select {
+                width: 100%;
+            }
+
+            .summary-card {
+                padding: 18px;
             }
         }
     </style>
@@ -562,7 +816,12 @@
 
 <body>
 
-<!-- HORIZONTAL NAVIGATION -->
+{% set stats = dashboard_stats|default({}) %}
+{% set summary = dashboard_summary|default({}) %}
+
+<!-- =========================
+     NAVIGATION
+========================= -->
 
 <nav class="top-navigation">
 
@@ -573,62 +832,37 @@
 
     <div class="nav-links">
 
-        <a href="{{ url_for('home') }}" class="active">
-            ⌂ Dashboard
-        </a>
+        <a href="{{ url_for('home') }}" class="active">⌂ Dashboard</a>
 
-        <a href="{{ url_for('show_products') }}">
-            ▣ Products
-        </a>
-        <a href="{{ url_for('product_comparison') }}">
-            ⇄ Product Comparison
-        </a>    
+        <a href="{{ url_for('show_products') }}">▣ Products</a>
 
-        <a href="{{ url_for('manufacturing_process') }}">
-            ⚙ Manufacturing
-        </a>
+        <a href="{{ url_for('product_comparison') }}">⇄ Product Comparison</a>
 
-        <a href="{{ url_for('india_market') }}">
-            ◉ Indian Market
-        </a>
+        <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
 
-        <a href="{{ url_for('global_market') }}">
-            ◎ Global Market
-        </a>
+        <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
 
-        <a href="{{ url_for('price_comparison') }}">
-            ⇄ Comparison
-        </a>
+        <a href="{{ url_for('global_market') }}">◎ Global Market</a>
 
-        <a href="{{ url_for('market_analysis') }}">
-            ▤ Analysis
-        </a>
+        <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
 
-        <a href="{{ url_for('prediction') }}">
-            ⌁ Prediction
-        </a>
+        <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
 
-        <a href="{{ url_for('historical_reports') }}">
-            ▧ Reports
-        </a>
+        <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
 
-        <a href="{{ url_for('notifications') }}"
-           class="notification-link">
+        <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
 
+        <a href="{{ url_for('notifications') }}" class="notification-link">
             🔔
-
             {% if unread_notification_count is defined and unread_notification_count > 0 %}
                 <span class="notification-badge">
                     {{ unread_notification_count }}
                 </span>
             {% endif %}
-
         </a>
 
         {% if session.get('user_role') == 'admin' %}
-            <a href="{{ url_for('admin_dashboard') }}">
-                Admin
-            </a>
+            <a href="{{ url_for('admin_dashboard') }}">Admin</a>
         {% endif %}
 
     </div>
@@ -660,20 +894,18 @@
 </nav>
 
 
-<!-- MAIN CONTENT -->
+<!-- =========================
+     MAIN DASHBOARD
+========================= -->
 
 <main class="main">
 
     <div class="dashboard-content">
 
-        <!-- TOPBAR -->
-
         <div class="dashboard-topbar">
-
             <span class="dashboard-breadcrumb">
                 PETROVISION / DASHBOARD
             </span>
-
         </div>
 
 
@@ -687,9 +919,7 @@
                     PETROLEUM MARKET INTELLIGENCE
                 </span>
 
-                <h1>
-                    Petroleum Intelligence Dashboard
-                </h1>
+                <h1>Petroleum Intelligence Dashboard</h1>
 
                 <p>
                     Monitor petroleum products, explore global energy
@@ -714,18 +944,169 @@
             </div>
 
             <div class="welcome-decoration">
-
                 <span>ENERGY</span>
-
                 <strong>INSIGHTS</strong>
-
-                <small>
-                    DATA • ANALYSIS • INTELLIGENCE
-                </small>
-
+                <small>DATA • ANALYSIS • INTELLIGENCE</small>
             </div>
 
         </header>
+
+
+        <!-- MARKET STATISTICS -->
+
+        <section class="live-statistics">
+
+            <div class="dashboard-section-heading">
+
+                <span class="section-tag">LIVE DATABASE INSIGHTS</span>
+
+                <h2>Market Statistics</h2>
+
+                <p>
+                    Latest available crude oil prices and database
+                    information retrieved from PetroVision.
+                </p>
+
+            </div>
+
+            <div class="live-statistics-grid">
+
+                <!-- BRENT PRICE -->
+
+                <div class="live-stat-card">
+
+                    <div class="live-stat-icon">🛢</div>
+
+                    <span class="live-stat-label">BRENT CRUDE PRICE</span>
+
+                    <div class="live-stat-value">
+                        {% if stats.get('brent_price') is not none %}
+                            ${{ "%.2f"|format(stats.get('brent_price')) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+
+                    {% if stats.get('brent_change_percent') is not none %}
+
+                        <div class="live-stat-change
+                            {% if stats.get('brent_direction') == 'up' %}change-up
+                            {% elif stats.get('brent_direction') == 'down' %}change-down
+                            {% else %}change-stable{% endif %}">
+
+                            {% if stats.get('brent_direction') == 'up' %}
+                                ↑ Increased
+                            {% elif stats.get('brent_direction') == 'down' %}
+                                ↓ Decreased
+                            {% else %}
+                                → Stable
+                            {% endif %}
+
+                            {{ "%.2f"|format(stats.get('brent_change_percent')|abs) }}%
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="live-stat-change change-stable">
+                            Previous record unavailable
+                        </div>
+
+                    {% endif %}
+
+                    <div class="live-stat-note">USD per barrel</div>
+
+                </div>
+
+
+                <!-- WTI PRICE -->
+
+                <div class="live-stat-card">
+
+                    <div class="live-stat-icon">📊</div>
+
+                    <span class="live-stat-label">WTI CRUDE PRICE</span>
+
+                    <div class="live-stat-value">
+                        {% if stats.get('wti_price') is not none %}
+                            ${{ "%.2f"|format(stats.get('wti_price')) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+
+                    {% if stats.get('wti_change_percent') is not none %}
+
+                        <div class="live-stat-change
+                            {% if stats.get('wti_direction') == 'up' %}change-up
+                            {% elif stats.get('wti_direction') == 'down' %}change-down
+                            {% else %}change-stable{% endif %}">
+
+                            {% if stats.get('wti_direction') == 'up' %}
+                                ↑ Increased
+                            {% elif stats.get('wti_direction') == 'down' %}
+                                ↓ Decreased
+                            {% else %}
+                                → Stable
+                            {% endif %}
+
+                            {{ "%.2f"|format(stats.get('wti_change_percent')|abs) }}%
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="live-stat-change change-stable">
+                            Previous record unavailable
+                        </div>
+
+                    {% endif %}
+
+                    <div class="live-stat-note">USD per barrel</div>
+
+                </div>
+
+
+                <!-- TOTAL RECORDS -->
+
+                <div class="live-stat-card">
+
+                    <div class="live-stat-icon">🗄</div>
+
+                    <span class="live-stat-label">TOTAL PRICE RECORDS</span>
+
+                    <div class="live-stat-value">
+                        {{ "{:,}".format(stats.get('total_records', 0) or 0) }}
+                    </div>
+
+                    <div class="live-stat-note">
+                        Records stored in price history
+                    </div>
+
+                </div>
+
+
+                <!-- LAST UPDATE -->
+
+                <div class="live-stat-card">
+
+                    <div class="live-stat-icon">📅</div>
+
+                    <span class="live-stat-label">LATEST DATABASE DATE</span>
+
+                    <div class="live-stat-value" style="font-size: 18px;">
+                        {{ stats.get('last_updated', 'N/A') }}
+                    </div>
+
+                    <div class="live-stat-note">
+                        Latest recorded market date
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
 
 
         <!-- PLATFORM OVERVIEW -->
@@ -734,33 +1115,21 @@
 
             <div class="dashboard-section-heading">
 
-                <span class="section-tag">
-                    PLATFORM OVERVIEW
-                </span>
+                <span class="section-tag">PLATFORM OVERVIEW</span>
 
-                <h2>
-                    Explore PetroVision
-                </h2>
+                <h2>Explore PetroVision</h2>
 
-                <p>
-                    Access your petroleum intelligence tools.
-                </p>
+                <p>Access your petroleum intelligence tools.</p>
 
             </div>
 
-
-            <!-- DASHBOARD CARDS -->
-
             <div class="premium-dashboard-cards">
 
-                <a href="{{ url_for('show_products') }}"
-                   class="premium-card">
+                <a href="{{ url_for('show_products') }}" class="premium-card">
 
                     <div class="premium-card-icon">▣</div>
 
-                    <span class="premium-card-label">
-                        PRODUCT DATABASE
-                    </span>
+                    <span class="premium-card-label">PRODUCT DATABASE</span>
 
                     <h2>Petroleum Products</h2>
 
@@ -769,21 +1138,16 @@
                         and industrial applications.
                     </p>
 
-                    <span class="card-link">
-                        Explore Products →
-                    </span>
+                    <span class="card-link">Explore Products →</span>
 
                 </a>
 
 
-                <a href="{{ url_for('india_market') }}"
-                   class="premium-card">
+                <a href="{{ url_for('india_market') }}" class="premium-card">
 
                     <div class="premium-card-icon">◉</div>
 
-                    <span class="premium-card-label">
-                        DOMESTIC MARKET
-                    </span>
+                    <span class="premium-card-label">DOMESTIC MARKET</span>
 
                     <h2>Indian Market</h2>
 
@@ -792,21 +1156,16 @@
                         and product price trends.
                     </p>
 
-                    <span class="card-link">
-                        View Indian Market →
-                    </span>
+                    <span class="card-link">View Indian Market →</span>
 
                 </a>
 
 
-                <a href="{{ url_for('global_market') }}"
-                   class="premium-card">
+                <a href="{{ url_for('global_market') }}" class="premium-card">
 
                     <div class="premium-card-icon">◎</div>
 
-                    <span class="premium-card-label">
-                        INTERNATIONAL MARKET
-                    </span>
+                    <span class="premium-card-label">INTERNATIONAL MARKET</span>
 
                     <h2>Global Market</h2>
 
@@ -815,21 +1174,16 @@
                         and global market movements.
                     </p>
 
-                    <span class="card-link">
-                        View Global Market →
-                    </span>
+                    <span class="card-link">View Global Market →</span>
 
                 </a>
 
 
-                <a href="{{ url_for('manufacturing_process') }}"
-                   class="premium-card">
+                <a href="{{ url_for('manufacturing_process') }}" class="premium-card">
 
                     <div class="premium-card-icon">⚙</div>
 
-                    <span class="premium-card-label">
-                        INDUSTRIAL OPERATIONS
-                    </span>
+                    <span class="premium-card-label">INDUSTRIAL OPERATIONS</span>
 
                     <h2>Manufacturing</h2>
 
@@ -838,9 +1192,7 @@
                         stages and manufacturing methods.
                     </p>
 
-                    <span class="card-link">
-                        Explore Processes →
-                    </span>
+                    <span class="card-link">Explore Processes →</span>
 
                 </a>
 
@@ -849,7 +1201,7 @@
         </section>
 
 
-        <!-- MARKET CHART -->
+        <!-- DATABASE PRICE CHART -->
 
         <section class="premium-chart-container">
 
@@ -857,37 +1209,293 @@
 
                 <div>
 
-                    <span class="section-tag">
-                        MARKET ANALYTICS
-                    </span>
+                    <span class="section-tag">MARKET ANALYTICS</span>
 
-                    <h2>
-                        Petroleum Market Price Analysis
-                    </h2>
+                    <h2>Petroleum Market Price Analysis</h2>
 
                     <p>
-                        Visual overview of petroleum market
-                        price information.
+                        Historical crude oil prices retrieved
+                        from the PetroVision database.
                     </p>
 
                 </div>
 
-                <span class="demo-badge">
-                    DEMONSTRATION DATA
-                </span>
+                <span class="live-badge">DATABASE HISTORY</span>
 
             </div>
+
+
+            <!-- CHART FILTERS -->
+
+            <div class="dashboard-chart-controls">
+
+                <label for="dashboardDateRange">
+                    Select date range:
+                </label>
+
+                <select id="dashboardDateRange">
+
+                    <option value="7">Last 7 Records</option>
+
+                    <option value="15">Last 15 Records</option>
+
+                    <option value="30" selected>Last 30 Records</option>
+
+                    <option value="90">Last 90 Records</option>
+
+                    <option value="180">Last 180 Records</option>
+
+                    <option value="365">Last 365 Records</option>
+
+                    <option value="all">All Records</option>
+
+                </select>
+
+
+                <label for="dashboardBenchmark">
+                    Select crude oil benchmark:
+                </label>
+
+                <select id="dashboardBenchmark">
+
+                    <option value="both">Brent + WTI</option>
+
+                    <option value="brent">Brent Crude Oil</option>
+
+                    <option value="wti">WTI Crude Oil</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- HISTORICAL PRICE CHART -->
 
             <div class="dashboard-chart-wrapper">
 
-                <canvas id="priceChart"></canvas>
+                <canvas
+                    id="priceChart"
+                    data-labels='{{ dashboard_chart_labels | tojson | forceescape }}'
+                    data-brent-prices='{{ dashboard_chart_brent_prices | tojson | forceescape }}'
+                    data-wti-prices='{{ dashboard_chart_wti_prices | tojson | forceescape }}'
+                    data-title="{{ dashboard_chart_title | e }}">
+                </canvas>
 
             </div>
 
-            <p class="note">
-                Demonstration data only – chart values depend on the
-                currently configured JavaScript dataset.
+            <p class="note" id="dashboardChartNote">
+                Showing historical Brent and WTI crude oil price
+                records stored in the PetroVision database.
             </p>
+
+        </section>
+
+
+        <!-- AUTOMATED MARKET TREND SUMMARY -->
+
+        <section class="dashboard-summary-section">
+
+            <div class="dashboard-summary-heading">
+
+                <span class="section-tag">AUTOMATED INSIGHTS</span>
+
+                <h2>Market Trend Summary</h2>
+
+                <p>
+                    Automatic insights calculated from the selected
+                    historical chart records.
+                </p>
+
+            </div>
+
+            <div class="dashboard-summary-grid">
+
+                <article class="dashboard-summary-card">
+
+                    <span>BRENT CRUDE TREND</span>
+
+                    <h3 id="brentTrendSummary">Calculating...</h3>
+
+                    <p id="brentSummaryDetail">
+                        Analysing Brent historical prices.
+                    </p>
+
+                </article>
+
+
+                <article class="dashboard-summary-card">
+
+                    <span>WTI CRUDE TREND</span>
+
+                    <h3 id="wtiTrendSummary">Calculating...</h3>
+
+                    <p id="wtiSummaryDetail">
+                        Analysing WTI historical prices.
+                    </p>
+
+                </article>
+
+
+                <article class="dashboard-summary-card">
+
+                    <span>PRICE COMPARISON</span>
+
+                    <h3 id="benchmarkSummary">Calculating...</h3>
+
+                    <p id="benchmarkSummaryDetail">
+                        Comparing the latest available prices.
+                    </p>
+
+                </article>
+
+
+                <article class="dashboard-summary-card">
+
+                    <span>DATA COVERAGE</span>
+
+                    <h3 id="recordsSummary">Calculating...</h3>
+
+                    <p id="recordsSummaryDetail">
+                        Checking historical records.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORICAL PRICE SUMMARY -->
+
+        <section class="summary-section">
+
+            <div class="summary-section-heading">
+
+                <span class="section-tag">HISTORICAL MARKET INSIGHTS</span>
+
+                <h2>Historical Price Summary</h2>
+
+                <p>
+                    Highest, lowest and average crude oil prices
+                    calculated from available historical records.
+                </p>
+
+            </div>
+
+            <div class="summary-grid">
+
+
+                <!-- BRENT SUMMARY -->
+
+                <div class="summary-card brent-card">
+
+                    <h3>🛢 Brent Crude Oil</h3>
+
+                    <div class="summary-item">
+
+                        <span>Highest Price</span>
+
+                        <strong>
+                            {% if summary.get('brent_high') is not none %}
+                                ${{ "%.2f"|format(summary.get('brent_high')) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Lowest Price</span>
+
+                        <strong>
+                            {% if summary.get('brent_low') is not none %}
+                                ${{ "%.2f"|format(summary.get('brent_low')) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Average Price</span>
+
+                        <strong>
+                            {% if summary.get('brent_average') is not none %}
+                                ${{ "%.2f"|format(summary.get('brent_average')) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <p class="summary-description">
+                        Based on available daily Brent historical prices.
+                    </p>
+
+                </div>
+
+
+                <!-- WTI SUMMARY -->
+
+                <div class="summary-card wti-card">
+
+                    <h3>📊 WTI Crude Oil</h3>
+
+                    <div class="summary-item">
+
+                        <span>Highest Price</span>
+
+                        <strong>
+                            {% if summary.get('wti_high') is not none %}
+                                ${{ "%.2f"|format(summary.get('wti_high')) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Lowest Price</span>
+
+                        <strong>
+                            {% if summary.get('wti_low') is not none %}
+                                ${{ "%.2f"|format(summary.get('wti_low')) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Average Price</span>
+
+                        <strong>
+                            {% if summary.get('wti_average') is not none %}
+                                ${{ "%.2f"|format(summary.get('wti_average')) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <p class="summary-description">
+                        Based on available daily WTI historical prices.
+                    </p>
+
+                </div>
+
+            </div>
 
         </section>
 
@@ -898,13 +1506,9 @@
 
             <div class="dashboard-section-heading">
 
-                <span class="section-tag">
-                    MORE TOOLS
-                </span>
+                <span class="section-tag">MORE TOOLS</span>
 
-                <h2>
-                    Quick Access
-                </h2>
+                <h2>Quick Access</h2>
 
             </div>
 
@@ -950,7 +1554,9 @@
 </main>
 
 
-<!-- JAVASCRIPT -->
+<!-- =========================
+     JAVASCRIPT
+========================= -->
 
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 

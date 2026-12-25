@@ -3826,3 +3826,208 @@ select:focus-visible {
     border-color: #f87171;
     transform: translateY(-2px);
 }
+
+/* =========================================
+   DASHBOARD FULL-WIDTH LAYOUT FIX
+========================================= */
+
+body:has(.top-navigation) .main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+}
+
+body:has(.top-navigation) .dashboard-content {
+    width: 100% !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+body:has(.top-navigation) #sidebar,
+body:has(.top-navigation) #sidebarOverlay,
+body:has(.top-navigation) #sidebarToggle {
+    display: none !important;
+}
+
+.chart-filter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.chart-filter label {
+    font-weight: 600;
+}
+
+.chart-filter select {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+
+/* =====================================
+   HISTORICAL PRICE SUMMARY
+===================================== */
+
+.summary-section {
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.section-heading p {
+    color: #777;
+    font-size: 14px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.summary-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.summary-card h3 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.brent-card {
+    border-top: 4px solid #2563eb;
+}
+
+.wti-card {
+    border-top: 4px solid #f59e0b;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.summary-item span {
+    color: #666;
+    font-size: 14px;
+}
+
+.summary-item strong {
+    font-size: 16px;
+    color: #172554;
+}
+
+@media (max-width: 768px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        padding: 17px;
+    }
+}
+/* =====================================
+   AUTOMATED MARKET TREND SUMMARY
+===================================== */
+
+.dashboard-summary-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-summary-heading {
+    margin-bottom: 22px;
+}
+
+.dashboard-summary-heading h3 {
+    margin: 10px 0;
+    font-size: 23px;
+    color: #172554;
+}
+
+.dashboard-summary-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.section-tag {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.dashboard-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.dashboard-summary-card {
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.dashboard-summary-card span {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.dashboard-summary-card h3 {
+    color: #172554;
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.dashboard-summary-card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+    .dashboard-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

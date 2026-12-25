@@ -409,6 +409,12 @@ price_history = [
 ]
 
 
+
+# =====================================================
+# GLOBAL MARKET - EIA + FRED HISTORICAL IMPORTER
+# INCREMENTAL DAILY UPDATE VERSION
+# =====================================================
+
 def fetch_historical_oil_prices():
 
     connection = None
@@ -417,7 +423,32 @@ def fetch_historical_oil_prices():
     imported_count = 0
     skipped_count = 0
 
+    # ---------------------------------------------
+    # CONFIGURATION
+    # ---------------------------------------------
+
+    eia_url = (
+        "https://api.eia.gov/v2/petroleum/pri/spt/data/"
+    )
+
+    fred_url = (
+        "https://api.stlouisfed.org/fred/series/observations"
+    )
+
+    cutoff_date = (
+        datetime.now().date() - timedelta(days=365)
+    )
+
     try:
+
+        print("\n==========================================")
+        print("GLOBAL MARKET - INCREMENTAL DATA IMPORT")
+        print("==========================================")
+
+        # ---------------------------------------------
+        # 1. CONNECT TO DATABASE
+        # ---------------------------------------------
+
         connection = get_db_connection()
 
         if connection is None:
@@ -425,88 +456,172 @@ def fetch_historical_oil_prices():
 
         cursor = connection.cursor()
 
+        print("Database connected successfully.")
+
+        # ---------------------------------------------
+        # 2. CHECK EIA API KEY
+        # ---------------------------------------------
+
         if not EIA_API_KEY:
             raise Exception("EIA API key is missing.")
 
-        cutoff_date = datetime.now().date() - timedelta(days=365)
-
-        # ==================================
-        # IMPORT WTI AND BRENT FROM EIA
-        # ==================================
+        # ---------------------------------------------
+        # 3. IMPORT WTI AND BRENT FROM EIA API V2
+        # ---------------------------------------------
 
         eia_series = {
-            "WTI Crude Oil": "PET.RWTC.D",
-            "Brent Crude Oil": "PET.RBRTE.D"
+            "WTI Crude Oil": "RWTC",
+            "Brent Crude Oil": "RBRTE"
         }
 
         for product_name, series_id in eia_series.items():
 
-            url = f"https://api.eia.gov/v2/seriesid/{series_id}"
+            print("\n========== EIA IMPORT ==========")
+            print("Product:", product_name)
+            print("Series:", series_id)
 
-            response = requests.get(
-                url,
-                params={
-                    "api_key": EIA_API_KEY,
-                    "length": 5000,
-                    "sort[0][column]": "period",
-                    "sort[0][direction]": "desc"
-                },
-                timeout=30
+            # Find latest date already stored for this product.
+            cursor.execute("""
+                SELECT MAX(recorded_date)
+                FROM price_history
+                WHERE product_name = %s
+                  AND market = 'Global'
+                  AND source = 'EIA API'
+            """, (product_name,))
+
+            result = cursor.fetchone()
+
+            latest_stored_date = (
+                result[0] if result else None
             )
 
-            if response.status_code == 403:
-                print("EIA error details:", response.text[:500])
+            if isinstance(latest_stored_date, datetime):
+                latest_stored_date = latest_stored_date.date()
+
+            # Use a 7-day overlap to recheck recent observations.
+            if latest_stored_date:
+
+                start_date = max(
+                    datetime.strptime(
+                        "1986-01-01",
+                        "%Y-%m-%d"
+                    ).date(),
+                    latest_stored_date - timedelta(days=7)
+                )
+
+            else:
+
+                # First import: preserve the previous
+                # one-year historical import behavior.
+                start_date = cutoff_date
+
+            end_date = datetime.now().date()
+
+            print("Latest stored date:", latest_stored_date)
+            print("Fetching from:", start_date)
+            print("Fetching until:", end_date)
+
+            # -----------------------------------------
+            # REQUEST EIA API V2
+            # -----------------------------------------
+
+            response = requests.get(
+                eia_url,
+                params={
+                    "api_key": EIA_API_KEY,
+                    "frequency": "daily",
+                    "data[0]": "value",
+                    "facets[series][]": series_id,
+                    "start": start_date.strftime("%Y-%m-%d"),
+                    "end": end_date.strftime("%Y-%m-%d"),
+                    "sort[0][column]": "period",
+                    "sort[0][direction]": "desc",
+                    "length": 5000
+                },
+                timeout=60
+            )
 
             response.raise_for_status()
 
             api_data = response.json()
 
-            observations = api_data.get(
-                "response", {}
-            ).get("data", [])
+            if api_data.get("error"):
+                raise Exception(
+                    f"EIA API error: {api_data['error']}"
+                )
+
+            observations = (
+                api_data.get("response", {})
+                .get("data", [])
+            )
+
+            print(
+                "Records received:",
+                len(observations)
+            )
 
             product_imported = 0
             product_skipped = 0
 
-            print("\n========== EIA IMPORT ==========")
-            print("Product:", product_name)
-            print("Records received:", len(observations))
-            print("Cutoff date:", cutoff_date)
+            # -----------------------------------------
+            # PROCESS EIA OBSERVATIONS
+            # -----------------------------------------
 
             for item in observations:
 
-                price = item.get("value")
                 date = item.get("period")
+                price = item.get("value")
 
                 if not date or price is None:
                     continue
 
                 observation_date = datetime.strptime(
-                    date, "%Y-%m-%d"
+                    date,
+                    "%Y-%m-%d"
                 ).date()
 
-                if observation_date < cutoff_date:
+                try:
+
+                    price = float(price)
+
+                except (TypeError, ValueError):
+
                     continue
+
+                if not math.isfinite(price) or price <= 0:
+                    continue
+
+                # -------------------------------------
+                # INSERT ONLY NEW RECORDS
+                # -------------------------------------
 
                 cursor.execute("""
                     INSERT INTO price_history
                     (
-                        product_name, market, price,
-                        currency, unit, source,
-                        recorded_date, data_type
+                        product_name,
+                        market,
+                        price,
+                        currency,
+                        unit,
+                        source,
+                        recorded_date,
+                        data_type
                     )
-                    SELECT %s, %s, %s, %s, %s, %s, %s, %s
+                    SELECT
+                        %s, %s, %s, %s,
+                        %s, %s, %s, %s
                     WHERE NOT EXISTS (
-                        SELECT 1 FROM price_history
+                        SELECT 1
+                        FROM price_history
                         WHERE product_name = %s
-                        AND market = %s
-                        AND recorded_date = %s
-                        AND source = %s
+                          AND market = %s
+                          AND recorded_date = %s
+                          AND source = %s
                     )
                 """, (
                     product_name,
                     "Global",
-                    float(price),
+                    price,
                     "USD",
                     "barrel",
                     "EIA API",
@@ -519,9 +634,12 @@ def fetch_historical_oil_prices():
                 ))
 
                 if cursor.rowcount == 1:
+
                     imported_count += 1
                     product_imported += 1
+
                 else:
+
                     skipped_count += 1
                     product_skipped += 1
 
@@ -529,21 +647,20 @@ def fetch_historical_oil_prices():
             print("Duplicate records:", product_skipped)
             print("================================")
 
-        # ==================================
-        # IMPORT DUBAI CRUDE FROM FRED JSON API
-        # ==================================
+        # ---------------------------------------------
+        # 4. IMPORT DUBAI CRUDE FROM FRED
+        # ---------------------------------------------
 
         fred_api_key = os.getenv("FRED_API_KEY")
 
         if not fred_api_key:
 
-            print("Dubai import skipped: FRED API key is missing.")
+            print(
+                "\nDubai import skipped: "
+                "FRED API key is missing."
+            )
 
         else:
-
-            fred_url = (
-                "https://api.stlouisfed.org/fred/series/observations"
-            )
 
             fred_data = None
 
@@ -554,7 +671,8 @@ def fetch_historical_oil_prices():
                     try:
 
                         print(
-                            f"FRED API connection attempt {attempt}/3..."
+                            f"\nFRED API connection attempt "
+                            f"{attempt}/3..."
                         )
 
                         response = requests.get(
@@ -563,7 +681,9 @@ def fetch_historical_oil_prices():
                                 "series_id": "POILDUBUSDM",
                                 "api_key": fred_api_key,
                                 "file_type": "json",
-                                "observation_start": cutoff_date.isoformat(),
+                                "observation_start": (
+                                    cutoff_date.isoformat()
+                                ),
                                 "sort_order": "asc"
                             },
                             timeout=30
@@ -574,17 +694,22 @@ def fetch_historical_oil_prices():
                         fred_data = response.json()
 
                         if "error_message" in fred_data:
+
                             raise ValueError(
                                 fred_data["error_message"]
                             )
 
-                        print("FRED API connection successful!")
+                        print(
+                            "FRED API connection successful!"
+                        )
+
                         break
 
-                    except requests.exceptions.RequestException as e:
+                    except requests.exceptions.RequestException as error:
 
                         print(
-                            f"FRED attempt {attempt} failed: {e}"
+                            f"FRED attempt {attempt} failed: "
+                            f"{error}"
                         )
 
                         if attempt == 3:
@@ -595,13 +720,15 @@ def fetch_historical_oil_prices():
                 if fred_data is not None:
 
                     observations = fred_data.get(
-                        "observations", []
+                        "observations",
+                        []
                     )
 
                     dubai_imported = 0
                     dubai_skipped = 0
 
                     print("\n========== FRED IMPORT ==========")
+
                     print(
                         "Records received from FRED:",
                         len(observations)
@@ -612,35 +739,60 @@ def fetch_historical_oil_prices():
                         date = item.get("date")
                         price = item.get("value")
 
-                        if not date or not price or price == ".":
+                        if (
+                            not date
+                            or price is None
+                            or price == "."
+                        ):
                             continue
 
                         observation_date = datetime.strptime(
-                            date, "%Y-%m-%d"
+                            date,
+                            "%Y-%m-%d"
                         ).date()
 
-                        if observation_date < cutoff_date:
+                        try:
+
+                            price = float(price)
+
+                        except (TypeError, ValueError):
+
                             continue
+
+                        if not math.isfinite(price) or price <= 0:
+                            continue
+
+                        # ---------------------------------
+                        # INSERT DUBAI RECORD
+                        # ---------------------------------
 
                         cursor.execute("""
                             INSERT INTO price_history
                             (
-                                product_name, market, price,
-                                currency, unit, source,
-                                recorded_date, data_type
+                                product_name,
+                                market,
+                                price,
+                                currency,
+                                unit,
+                                source,
+                                recorded_date,
+                                data_type
                             )
-                            SELECT %s, %s, %s, %s, %s, %s, %s, %s
+                            SELECT
+                                %s, %s, %s, %s,
+                                %s, %s, %s, %s
                             WHERE NOT EXISTS (
-                                SELECT 1 FROM price_history
+                                SELECT 1
+                                FROM price_history
                                 WHERE product_name = %s
-                                AND market = %s
-                                AND recorded_date = %s
-                                AND source = %s
+                                  AND market = %s
+                                  AND recorded_date = %s
+                                  AND source = %s
                             )
                         """, (
                             "Dubai Crude Oil",
                             "Global",
-                            float(price),
+                            price,
                             "USD",
                             "barrel",
                             "IMF via FRED",
@@ -653,34 +805,74 @@ def fetch_historical_oil_prices():
                         ))
 
                         if cursor.rowcount == 1:
+
                             imported_count += 1
                             dubai_imported += 1
+
                         else:
+
                             skipped_count += 1
                             dubai_skipped += 1
 
-                    print("Dubai records imported:", dubai_imported)
-                    print("Dubai duplicates skipped:", dubai_skipped)
+                    print(
+                        "Dubai records imported:",
+                        dubai_imported
+                    )
+
+                    print(
+                        "Dubai duplicates skipped:",
+                        dubai_skipped
+                    )
+
                     print("=================================")
 
-            except requests.exceptions.RequestException as e:
+            except requests.exceptions.RequestException as error:
 
-                print("Dubai/FRED import skipped after retries:", e)
+                print(
+                    "Dubai/FRED import failed after retries:",
+                    error
+                )
 
-            except ValueError as e:
+                raise
 
-                print("Dubai/FRED API response error:", e)
+            except ValueError as error:
 
-        # ==================================
-        # COMMIT AND DISPLAY SUMMARY
-        # ==================================
+                print(
+                    "Dubai/FRED API response error:",
+                    error
+                )
+
+                raise
+
+        # ---------------------------------------------
+        # 5. COMMIT DATABASE CHANGES
+        # ---------------------------------------------
 
         connection.commit()
 
-        print("\n========== FINAL IMPORT SUMMARY ==========")
-        print("New records imported:", imported_count)
-        print("Duplicate records skipped:", skipped_count)
-        print("Total processed:", imported_count + skipped_count)
+        # ---------------------------------------------
+        # 6. FINAL SUMMARY
+        # ---------------------------------------------
+
+        print("\n==========================================")
+        print("GLOBAL MARKET IMPORT SUMMARY")
+        print("==========================================")
+
+        print(
+            "New records imported:",
+            imported_count
+        )
+
+        print(
+            "Duplicate records skipped:",
+            skipped_count
+        )
+
+        print(
+            "Total processed:",
+            imported_count + skipped_count
+        )
+
         print("==========================================")
 
         return imported_count
@@ -690,7 +882,10 @@ def fetch_historical_oil_prices():
         if connection:
             connection.rollback()
 
-        print("Historical import error:", error)
+        print(
+            "Global historical import error:",
+            error
+        )
 
         raise
 
@@ -701,7 +896,6 @@ def fetch_historical_oil_prices():
 
         if connection and connection.is_connected():
             connection.close()
-
 
 @app.route("/import-historical-data", methods=["POST"])
 @login_required
@@ -736,16 +930,856 @@ def import_historical_data():
 
     return redirect(url_for("historical_reports"))
 
+
+
+# =====================================================
+# INDIAN MARKET - PPAC HISTORICAL DATA IMPORTER
+# INCREMENTAL DAILY UPDATE VERSION
+# =====================================================
+
+def fetch_indian_fuel_prices():
+
+    connection = None
+    cursor = None
+
+    # ---------------------------------------------
+    # API URLS
+    # ---------------------------------------------
+
+    latest_url = (
+        "https://india-petroleum-api.vercel.app/v1/prices/latest"
+    )
+
+    history_url = (
+        "https://india-petroleum-api.vercel.app/v1/prices"
+    )
+
+    source_name = "PPAC via India Petroleum API"
+
+    # ---------------------------------------------
+    # SUPPORTED CITIES AND FUELS
+    # ---------------------------------------------
+
+    cities = {
+        "delhi": "Delhi",
+        "mumbai": "Mumbai",
+        "chennai": "Chennai",
+        "kolkata": "Kolkata"
+    }
+
+    fuels = ["petrol", "diesel"]
+
+    # ---------------------------------------------
+    # COUNTERS
+    # ---------------------------------------------
+
+    imported_count = 0
+    duplicate_count = 0
+    invalid_count = 0
+    new_records = []
+
+    try:
+
+        print("\n==========================================")
+        print("INDIAN MARKET - INCREMENTAL DATA IMPORT")
+        print("==========================================")
+
+        # ---------------------------------------------
+        # 1. GET LATEST AVAILABLE API DATE
+        # ---------------------------------------------
+
+        print("\nChecking latest Indian fuel prices...")
+
+        response = requests.get(
+            latest_url,
+            timeout=30
+        )
+
+        response.raise_for_status()
+
+        latest_json = response.json()
+
+        if not latest_json.get("success"):
+            raise Exception(
+                "Latest Indian API request failed."
+            )
+
+        latest_date = datetime.strptime(
+            latest_json["data"]["date"],
+            "%Y-%m-%d"
+        ).date()
+
+        print(f"Latest API date: {latest_date}")
+
+        # ---------------------------------------------
+        # 2. CONNECT TO DATABASE
+        # ---------------------------------------------
+
+        print("\nConnecting to database...")
+
+        connection = get_db_connection()
+
+        if connection is None:
+            raise Exception(
+                "Database connection failed."
+            )
+
+        cursor = connection.cursor(dictionary=True)
+
+        print("Database connected successfully.")
+
+        # ---------------------------------------------
+        # 3. GET EXISTING INDIAN RECORDS
+        # ---------------------------------------------
+
+        cursor.execute("""
+            SELECT
+                product_name,
+                market,
+                recorded_date
+            FROM price_history
+            WHERE market IN (
+                'Delhi',
+                'Mumbai',
+                'Chennai',
+                'Kolkata'
+            )
+            AND product_name IN (
+                'Petrol',
+                'Diesel'
+            )
+            AND source = %s
+            AND recorded_date IS NOT NULL
+        """, (source_name,))
+
+        existing_records = set()
+
+        for record in cursor.fetchall():
+
+            existing_date = record["recorded_date"]
+
+            if isinstance(existing_date, datetime):
+                existing_date = existing_date.date()
+
+            existing_records.add((
+                record["product_name"],
+                record["market"],
+                existing_date
+            ))
+
+        print(
+            f"Existing Indian records: {len(existing_records)}"
+        )
+
+        # ---------------------------------------------
+        # 4. DETERMINE INCREMENTAL START DATE
+        # ---------------------------------------------
+
+        start_date = datetime.strptime(
+            "2017-06-16",
+            "%Y-%m-%d"
+        ).date()
+
+        if existing_records:
+
+            latest_stored_date = max(
+                record[2]
+                for record in existing_records
+            )
+
+            # Recheck the previous 7 days to catch
+            # corrections to recently published data.
+            current_date = max(
+                start_date,
+                latest_stored_date - timedelta(days=7)
+            )
+
+            print(
+                f"Latest stored date: {latest_stored_date}"
+            )
+
+            print(
+                "Using 7-day overlap for corrections."
+            )
+
+        else:
+
+            # First-time import: fetch complete history.
+            current_date = start_date
+
+            print(
+                "No existing records found. "
+                "Starting full historical import."
+            )
+
+        if current_date > latest_date:
+
+            print(
+                "\nDatabase is already up to date."
+            )
+
+            print(
+                f"Latest stored date: {current_date - timedelta(days=0)}"
+            )
+
+            print(
+                f"Latest API date: {latest_date}"
+            )
+
+            print(
+                "No historical API request required."
+            )
+
+            return 0
+
+        print(
+            f"\nIncremental import starts from: {current_date}"
+        )
+
+        print(
+            f"Incremental import ends at: {latest_date}"
+        )
+
+        # ---------------------------------------------
+        # 5. FETCH HISTORY IN SMALL DATE RANGES
+        # ---------------------------------------------
+
+        while current_date <= latest_date:
+
+            end_date = min(
+                current_date + timedelta(days=364),
+                latest_date
+            )
+
+            print("\n------------------------------------------")
+
+            print(
+                f"Fetching {current_date} to {end_date}"
+            )
+
+            history_response = requests.get(
+                history_url,
+                params={
+                    "from": current_date.strftime("%Y-%m-%d"),
+                    "to": end_date.strftime("%Y-%m-%d")
+                },
+                timeout=60
+            )
+
+            history_response.raise_for_status()
+
+            history_json = history_response.json()
+
+            if not history_json.get("success"):
+                raise Exception(
+                    f"Historical API failed for {current_date}"
+                )
+
+            history = history_json.get("data", [])
+
+            print(
+                f"Dates received: {len(history)}"
+            )
+
+            # -----------------------------------------
+            # 6. PROCESS EACH DATE
+            # -----------------------------------------
+
+            for day in history:
+
+                recorded_date = datetime.strptime(
+                    day["date"],
+                    "%Y-%m-%d"
+                ).date()
+
+                for fuel in fuels:
+
+                    fuel_prices = day.get(fuel, {})
+
+                    for city_slug, city_name in cities.items():
+
+                        price = fuel_prices.get(city_slug)
+
+                        if price is None:
+                            invalid_count += 1
+                            continue
+
+                        try:
+
+                            price = float(price)
+
+                        except (TypeError, ValueError):
+
+                            invalid_count += 1
+                            continue
+
+                        if (
+                            not math.isfinite(price)
+                            or price <= 0
+                        ):
+
+                            invalid_count += 1
+                            continue
+
+                        product_name = fuel.capitalize()
+
+                        record_key = (
+                            product_name,
+                            city_name,
+                            recorded_date
+                        )
+
+                        # ---------------------------------
+                        # CHECK DUPLICATES
+                        # ---------------------------------
+
+                        if record_key in existing_records:
+
+                            duplicate_count += 1
+                            continue
+
+                        # ---------------------------------
+                        # PREPARE NEW RECORD
+                        # ---------------------------------
+
+                        new_records.append((
+                            product_name,
+                            city_name,
+                            price,
+                            "INR",
+                            "litre",
+                            source_name,
+                            recorded_date,
+                            "historical"
+                        ))
+
+                        # Prevent duplicates inside
+                        # the same API import.
+                        existing_records.add(record_key)
+
+            # -----------------------------------------
+            # MOVE TO NEXT DATE RANGE
+            # -----------------------------------------
+
+            current_date = end_date + timedelta(days=1)
+
+        # ---------------------------------------------
+        # 7. INSERT NEW DATABASE RECORDS
+        # ---------------------------------------------
+
+        if new_records:
+
+            print("\nInserting new Indian records...")
+
+            cursor.executemany("""
+                INSERT INTO price_history (
+                    product_name,
+                    market,
+                    price,
+                    currency,
+                    unit,
+                    source,
+                    recorded_date,
+                    data_type
+                )
+                VALUES (
+                    %s, %s, %s, %s,
+                    %s, %s, %s, %s
+                )
+            """, new_records)
+
+            connection.commit()
+
+            imported_count = len(new_records)
+
+            print(
+                "Database records inserted successfully."
+            )
+
+        else:
+
+            print(
+                "\nNo new Indian records available."
+            )
+
+        # ---------------------------------------------
+        # 8. FINAL IMPORT SUMMARY
+        # ---------------------------------------------
+
+        print("\n==========================================")
+        print("INDIAN MARKET IMPORT SUMMARY")
+        print("==========================================")
+
+        print(
+            f"Latest API date: {latest_date}"
+        )
+
+        print(
+            f"New records imported: {imported_count}"
+        )
+
+        print(
+            f"Duplicate records skipped: {duplicate_count}"
+        )
+
+        print(
+            f"Invalid or missing prices: {invalid_count}"
+        )
+
+        print(
+            f"Total valid records processed: "
+            f"{imported_count + duplicate_count}"
+        )
+
+        print("==========================================")
+
+        return imported_count
+
+    except Exception:
+
+        if connection:
+            connection.rollback()
+
+        app.logger.exception(
+            "Indian petroleum import failed"
+        )
+
+        raise
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
 @app.route("/")
 @login_required
 def home():
+
+    connection = None
+    cursor = None
+
+    # =====================================
+    # 1. INITIALIZE DASHBOARD VARIABLES
+    # =====================================
+
+    dashboard_chart_labels = []
+    dashboard_chart_prices = []
+    dashboard_chart_brent_prices = []
+    dashboard_chart_wti_prices = []
+
+    dashboard_chart_title = "Brent and WTI Crude Oil Price History"
+
+    dashboard_stats = {
+        "brent_price": None,
+        "wti_price": None,
+
+        "brent_previous": None,
+        "wti_previous": None,
+
+        "brent_change": None,
+        "wti_change": None,
+
+        "brent_change_percent": None,
+        "wti_change_percent": None,
+
+        "brent_direction": "unavailable",
+        "wti_direction": "unavailable",
+
+        "total_records": 0,
+        "last_updated": "Not available"
+    }
+
+    # Historical price summary
+    dashboard_summary = {
+        "brent_high": None,
+        "brent_low": None,
+        "brent_average": None,
+
+        "wti_high": None,
+        "wti_low": None,
+        "wti_average": None
+    }
+
     try:
-        return render_template("index.html")
+
+        # =====================================
+        # 2. DATABASE CONNECTION
+        # =====================================
+
+        connection = get_db_connection()
+
+        print("DASHBOARD DB CONNECTION:", connection is not None)
+
+        if connection:
+
+            cursor = connection.cursor(dictionary=True)
+
+            # =====================================
+            # 3. BRENT CURRENT PRICE
+            # =====================================
+
+            cursor.execute("""
+                SELECT price, recorded_date
+                FROM price_history
+                WHERE market = 'Global'
+                  AND product_name LIKE '%Brent%'
+                  AND price IS NOT NULL
+                ORDER BY recorded_date DESC, id DESC
+                LIMIT 2
+            """)
+
+            brent_records = cursor.fetchall()
+
+            print("BRENT RECORD COUNT:", len(brent_records))
+
+            if brent_records:
+
+                latest_brent = float(brent_records[0]["price"])
+
+                dashboard_stats["brent_price"] = latest_brent
+
+                if len(brent_records) > 1:
+
+                    previous_brent = float(
+                        brent_records[1]["price"]
+                    )
+
+                    dashboard_stats["brent_previous"] = previous_brent
+
+                    brent_change = latest_brent - previous_brent
+
+                    dashboard_stats["brent_change"] = brent_change
+
+                    if previous_brent != 0:
+
+                        dashboard_stats["brent_change_percent"] = (
+                            brent_change / previous_brent
+                        ) * 100
+
+                    if brent_change > 0:
+                        dashboard_stats["brent_direction"] = "up"
+
+                    elif brent_change < 0:
+                        dashboard_stats["brent_direction"] = "down"
+
+                    else:
+                        dashboard_stats["brent_direction"] = "stable"
+
+            # =====================================
+            # 4. WTI CURRENT PRICE
+            # =====================================
+
+            cursor.execute("""
+                SELECT price, recorded_date
+                FROM price_history
+                WHERE market = 'Global'
+                  AND product_name LIKE '%WTI%'
+                  AND price IS NOT NULL
+                ORDER BY recorded_date DESC, id DESC
+                LIMIT 2
+            """)
+
+            wti_records = cursor.fetchall()
+
+            print("WTI RECORD COUNT:", len(wti_records))
+
+            if wti_records:
+
+                latest_wti = float(wti_records[0]["price"])
+
+                dashboard_stats["wti_price"] = latest_wti
+
+                if len(wti_records) > 1:
+
+                    previous_wti = float(
+                        wti_records[1]["price"]
+                    )
+
+                    dashboard_stats["wti_previous"] = previous_wti
+
+                    wti_change = latest_wti - previous_wti
+
+                    dashboard_stats["wti_change"] = wti_change
+
+                    if previous_wti != 0:
+
+                        dashboard_stats["wti_change_percent"] = (
+                            wti_change / previous_wti
+                        ) * 100
+
+                    if wti_change > 0:
+                        dashboard_stats["wti_direction"] = "up"
+
+                    elif wti_change < 0:
+                        dashboard_stats["wti_direction"] = "down"
+
+                    else:
+                        dashboard_stats["wti_direction"] = "stable"
+
+            # =====================================
+            # 5. TOTAL DATABASE RECORDS
+            # =====================================
+
+            cursor.execute("""
+                SELECT COUNT(*) AS total
+                FROM price_history
+            """)
+
+            count_result = cursor.fetchone()
+
+            if count_result:
+
+                dashboard_stats["total_records"] = (
+                    count_result["total"]
+                )
+
+            print(
+                "DASHBOARD TOTAL RECORDS:",
+                dashboard_stats["total_records"]
+            )
+
+            # =====================================
+            # 6. LATEST DATABASE DATE
+            # =====================================
+
+            cursor.execute("""
+                SELECT MAX(recorded_date) AS latest_date
+                FROM price_history
+            """)
+
+            latest = cursor.fetchone()
+
+            if latest and latest["latest_date"]:
+
+                dashboard_stats["last_updated"] = str(
+                    latest["latest_date"]
+                )
+
+            # =====================================
+            # 7. ALL BRENT HISTORICAL RECORDS
+            # =====================================
+
+            cursor.execute("""
+                SELECT price, recorded_date, id
+                FROM price_history
+                WHERE market = 'Global'
+                  AND product_name LIKE '%Brent%'
+                  AND price IS NOT NULL
+                ORDER BY recorded_date DESC, id DESC
+            """)
+
+            brent_history = cursor.fetchall()
+
+            brent_prices_by_date = {}
+
+            for record in reversed(brent_history):
+
+                recorded_date = record["recorded_date"]
+
+                date_key = (
+                    recorded_date.strftime("%Y-%m-%d")
+                    if hasattr(recorded_date, "strftime")
+                    else str(recorded_date).split(" ")[0][:10]
+                )
+
+                # Keep the latest record for each date
+                brent_prices_by_date[date_key] = float(
+                    record["price"]
+                )
+
+            # =====================================
+            # 8. ALL WTI HISTORICAL RECORDS
+            # =====================================
+
+            cursor.execute("""
+                SELECT price, recorded_date, id
+                FROM price_history
+                WHERE market = 'Global'
+                  AND product_name LIKE '%WTI%'
+                  AND price IS NOT NULL
+                ORDER BY recorded_date DESC, id DESC
+            """)
+
+            wti_history = cursor.fetchall()
+
+            wti_prices_by_date = {}
+
+            for record in reversed(wti_history):
+
+                recorded_date = record["recorded_date"]
+
+                date_key = (
+                    recorded_date.strftime("%Y-%m-%d")
+                    if hasattr(recorded_date, "strftime")
+                    else str(recorded_date).split(" ")[0][:10]
+                )
+
+                # Keep the latest record for each date
+                wti_prices_by_date[date_key] = float(
+                    record["price"]
+                )
+
+            # =====================================
+            # 9. COMBINE BRENT AND WTI DATES
+            # =====================================
+
+            all_dates = sorted(
+                set(brent_prices_by_date.keys()) |
+                set(wti_prices_by_date.keys())
+            )
+
+            for date_key in all_dates:
+
+                date_parts = date_key.split("-")
+
+                # Convert YYYY-MM-DD to DD-MM-YYYY
+                if len(date_parts) == 3:
+
+                    display_date = (
+                        date_parts[2] + "-"
+                        + date_parts[1] + "-"
+                        + date_parts[0]
+                    )
+
+                else:
+
+                    display_date = date_key
+
+                dashboard_chart_labels.append(display_date)
+
+                dashboard_chart_brent_prices.append(
+                    brent_prices_by_date.get(date_key)
+                )
+
+                dashboard_chart_wti_prices.append(
+                    wti_prices_by_date.get(date_key)
+                )
+
+            # Keep old variable available
+            dashboard_chart_prices = dashboard_chart_brent_prices
+
+            # =====================================
+            # 10. HISTORICAL PRICE SUMMARY
+            # =====================================
+
+            brent_values = list(
+                brent_prices_by_date.values()
+            )
+
+            wti_values = list(
+                wti_prices_by_date.values()
+            )
+
+            # Brent calculations
+            if brent_values:
+
+                dashboard_summary["brent_high"] = round(
+                    max(brent_values), 2
+                )
+
+                dashboard_summary["brent_low"] = round(
+                    min(brent_values), 2
+                )
+
+                dashboard_summary["brent_average"] = round(
+                    sum(brent_values) / len(brent_values), 2
+                )
+
+            # WTI calculations
+            if wti_values:
+
+                dashboard_summary["wti_high"] = round(
+                    max(wti_values), 2
+                )
+
+                dashboard_summary["wti_low"] = round(
+                    min(wti_values), 2
+                )
+
+                dashboard_summary["wti_average"] = round(
+                    sum(wti_values) / len(wti_values), 2
+                )
+
+            print(
+                "DASHBOARD PRICE SUMMARY:",
+                dashboard_summary
+            )
+
+            # =====================================
+            # 11. DEBUG INFORMATION
+            # =====================================
+
+            print(
+                "ALL BRENT HISTORICAL ROWS:",
+                len(brent_history)
+            )
+
+            print(
+                "ALL WTI HISTORICAL ROWS:",
+                len(wti_history)
+            )
+
+            print(
+                "UNIQUE BRENT DATES:",
+                len(brent_prices_by_date)
+            )
+
+            print(
+                "UNIQUE WTI DATES:",
+                len(wti_prices_by_date)
+            )
+
+            print(
+                "TOTAL DASHBOARD CHART DATES:",
+                len(dashboard_chart_labels)
+            )
 
     except Exception:
-        app.logger.exception("Error loading home dashboard")
-        flash("Unable to load the dashboard. Please try again.", "danger")
-        return redirect(url_for("login"))
+
+        app.logger.exception(
+            "Error loading dashboard market statistics"
+        )
+
+    finally:
+
+        # =====================================
+        # 12. CLOSE DATABASE CONNECTION
+        # =====================================
+
+        if cursor:
+
+            cursor.close()
+
+        if connection:
+
+            connection.close()
+
+    # =====================================
+    # 13. RENDER DASHBOARD
+    # =====================================
+
+    return render_template(
+        "index.html",
+
+        dashboard_chart_labels=dashboard_chart_labels,
+
+        dashboard_chart_prices=dashboard_chart_prices,
+
+        dashboard_chart_brent_prices=dashboard_chart_brent_prices,
+
+        dashboard_chart_wti_prices=dashboard_chart_wti_prices,
+
+        dashboard_chart_title=dashboard_chart_title,
+
+        dashboard_stats=dashboard_stats,
+
+        dashboard_summary=dashboard_summary
+    )
+
+
 
 # =====================================================
 # PRODUCTS
@@ -1552,8 +2586,9 @@ def manufacturing_process():
         )
         return redirect(url_for("home"))
 
+
 # =====================================================
-# INDIAN MARKET
+# INDIAN MARKET - PPAC HISTORICAL DATA
 # =====================================================
 
 @app.route("/india-market")
@@ -1563,188 +2598,450 @@ def india_market():
     cursor = None
 
     try:
+
         connection = get_db_connection()
 
         if connection is None:
-            flash("Database connection failed.", "danger")
-            return redirect(url_for("home"))
+            return "India Market Error: Database connection failed.", 500
 
         cursor = connection.cursor(dictionary=True)
 
         # ---------------------------------------------
-        # 1. FETCH INDIAN MARKET PRICES
+        # 1. FETCH HISTORICAL DATA
         # ---------------------------------------------
 
         cursor.execute("""
             SELECT
                 id,
-                product_name AS name,
+                product_name,
+                market,
                 price,
                 currency,
                 unit,
-                market,
                 source,
-                recorded_date AS updated,
+                recorded_date,
                 data_type
             FROM price_history
-            WHERE market = 'India'
-            ORDER BY recorded_date DESC, id DESC
-        """)
-
-        prices = cursor.fetchall()
-
-        # ---------------------------------------------
-        # 2. FETCH PRICE HISTORY FOR PRICE COMPARISON
-        # ---------------------------------------------
-
-        cursor.execute("""
-            SELECT
-                id,
-                product_name,
-                price,
-                recorded_date
-            FROM price_history
-            WHERE market = 'India'
-            ORDER BY product_name, recorded_date DESC, id DESC
-        """)
-
-        all_history = cursor.fetchall()
-
-        previous_prices = {}
-
-        for item in all_history:
-
-            name = item["product_name"]
-
-            try:
-                price = float(item["price"])
-
-                if not math.isfinite(price):
-                    continue
-
-            except (TypeError, ValueError):
-                continue
-
-            if name not in previous_prices:
-
-                previous_prices[name] = {
-                    "latest": price,
-                    "previous": None
-                }
-
-            elif previous_prices[name]["previous"] is None:
-
-                previous_prices[name]["previous"] = price
-
-        # ---------------------------------------------
-        # 3. CALCULATE PRICE CHANGES
-        # ---------------------------------------------
-
-        for item in prices:
-
-            name = item["name"]
-
-            item["price_change"] = "—"
-            item["change_class"] = "stable"
-
-            records = previous_prices.get(name)
-
-            if records and records["previous"] is not None:
-
-                latest_price = records["latest"]
-                previous_price = records["previous"]
-
-                difference = latest_price - previous_price
-
-                percentage = (
-                    (difference / previous_price) * 100
-                    if previous_price != 0 else 0
-                )
-
-                item["price_change"] = (
-                    f"{difference:+.2f} ({percentage:+.2f}%)"
-                )
-
-                if difference > 0:
-                    item["change_class"] = "increase"
-
-                elif difference < 0:
-                    item["change_class"] = "decrease"
-
-        # ---------------------------------------------
-        # 4. FETCH PETROL AND DIESEL HISTORY
-        # ---------------------------------------------
-
-        cursor.execute("""
-            SELECT
-                product_name,
-                price,
-                recorded_date
-            FROM price_history
-            WHERE market = 'India'
+            WHERE market IN ('Delhi', 'Mumbai', 'Chennai', 'Kolkata')
               AND product_name IN ('Petrol', 'Diesel')
+              AND source = 'PPAC via India Petroleum API'
+              AND recorded_date IS NOT NULL
             ORDER BY recorded_date ASC, id ASC
         """)
 
         history = cursor.fetchall()
 
-        petrol_dates = []
-        petrol_prices = []
+        if not history:
+            return "India Market Error: No PPAC historical records found.", 404
 
-        diesel_dates = []
-        diesel_prices = []
+        cities = ["Delhi", "Mumbai", "Chennai", "Kolkata"]
+        fuels = ["Petrol", "Diesel"]
+
+        # ---------------------------------------------
+        # 2. VALIDATE DATA
+        # ---------------------------------------------
+
+        valid_history = []
 
         for item in history:
-
-            if item["recorded_date"] is None:
-                continue
 
             try:
                 price = float(item["price"])
 
-                if not math.isfinite(price):
+                if not math.isfinite(price) or price <= 0:
                     continue
+
+                recorded_date = item["recorded_date"]
+
+                if recorded_date is None:
+                    continue
+
+                item["price"] = price
+                valid_history.append(item)
 
             except (TypeError, ValueError):
                 continue
 
-            formatted_date = item["recorded_date"].strftime(
-                "%d-%m-%Y"
+        if not valid_history:
+            return "India Market Error: No valid price records found.", 404
+
+        # ---------------------------------------------
+        # 3. FIND LATEST AND PREVIOUS RECORDS
+        # ---------------------------------------------
+
+        latest_records = {}
+        previous_records = {}
+
+        for item in valid_history:
+
+            key = (item["market"], item["product_name"])
+
+            if key in latest_records:
+                previous_records[key] = latest_records[key]
+
+            latest_records[key] = item
+
+        # ---------------------------------------------
+        # 4. CURRENT PRICE CARDS
+        # ---------------------------------------------
+
+        prices = []
+
+        for city in cities:
+
+            for fuel in fuels:
+
+                key = (city, fuel)
+
+                latest = latest_records.get(key)
+
+                if latest is None:
+                    continue
+
+                previous = previous_records.get(key)
+
+                price_change = "—"
+                change_class = "stable"
+
+                if previous:
+
+                    previous_price = previous["price"]
+                    difference = latest["price"] - previous_price
+
+                    percentage = (
+                        difference / previous_price * 100
+                        if previous_price else 0
+                    )
+
+                    price_change = (
+                        f"{difference:+.2f} ({percentage:+.2f}%)"
+                    )
+
+                    if difference > 0:
+                        change_class = "increase"
+                    elif difference < 0:
+                        change_class = "decrease"
+
+                prices.append({
+                    "name": fuel,
+                    "price": latest["price"],
+                    "currency": latest.get("currency") or "INR",
+                    "unit": latest.get("unit") or "litre",
+                    "market": city,
+                    "source": latest.get("source") or "PPAC",
+                    "updated": latest["recorded_date"],
+                    "price_change": price_change,
+                    "change_class": change_class
+                })
+
+        # ---------------------------------------------
+        # 5. HISTORICAL CHART DATA
+        # ---------------------------------------------
+
+        city_chart_data = {
+            "petrol": {
+                "Delhi": [],
+                "Mumbai": [],
+                "Chennai": [],
+                "Kolkata": []
+            },
+            "diesel": {
+                "Delhi": [],
+                "Mumbai": [],
+                "Chennai": [],
+                "Kolkata": []
+            }
+        }
+
+        historical_lookup = {}
+        all_dates = set()
+
+        for item in valid_history:
+
+            recorded_date = item["recorded_date"]
+            date_key = recorded_date.strftime("%d-%m-%Y")
+
+            fuel_key = item["product_name"].lower()
+            city = item["market"]
+
+            all_dates.add(recorded_date)
+
+            historical_lookup[
+                (date_key, fuel_key, city)
+            ] = item["price"]
+
+        sorted_dates = sorted(all_dates)
+
+        chart_labels = [
+            date.strftime("%d-%m-%Y")
+            for date in sorted_dates
+        ]
+
+        for fuel in ["petrol", "diesel"]:
+
+            for city in cities:
+
+                city_chart_data[fuel][city] = [
+                    historical_lookup.get(
+                        (
+                            date.strftime("%d-%m-%Y"),
+                            fuel,
+                            city
+                        )
+                    )
+                    for date in sorted_dates
+                ]
+
+        # ---------------------------------------------
+        # 6. LATEST CITY-WISE PRICES
+        # ---------------------------------------------
+
+        petrol_prices = []
+        diesel_prices = []
+
+        for city in cities:
+
+            petrol = latest_records.get((city, "Petrol"))
+            diesel = latest_records.get((city, "Diesel"))
+
+            if petrol:
+                petrol_prices.append({
+                    "city": city,
+                    "price": petrol["price"]
+                })
+
+            if diesel:
+                diesel_prices.append({
+                    "city": city,
+                    "price": diesel["price"]
+                })
+
+        # ---------------------------------------------
+        # 7. PETROL STATISTICS
+        # ---------------------------------------------
+
+        petrol_statistics = {
+            "highest_city": "N/A",
+            "highest_price": 0,
+            "lowest_city": "N/A",
+            "lowest_price": 0,
+            "average_price": 0
+        }
+
+        if petrol_prices:
+
+            highest = max(petrol_prices, key=lambda x: x["price"])
+            lowest = min(petrol_prices, key=lambda x: x["price"])
+
+            petrol_statistics = {
+                "highest_city": highest["city"],
+                "highest_price": highest["price"],
+                "lowest_city": lowest["city"],
+                "lowest_price": lowest["price"],
+                "average_price": round(
+                    sum(x["price"] for x in petrol_prices)
+                    / len(petrol_prices),
+                    2
+                )
+            }
+
+        # ---------------------------------------------
+        # 8. DIESEL STATISTICS
+        # ---------------------------------------------
+
+        diesel_statistics = {
+            "highest_city": "N/A",
+            "highest_price": 0,
+            "lowest_city": "N/A",
+            "lowest_price": 0,
+            "average_price": 0
+        }
+
+        if diesel_prices:
+
+            highest = max(diesel_prices, key=lambda x: x["price"])
+            lowest = min(diesel_prices, key=lambda x: x["price"])
+
+            diesel_statistics = {
+                "highest_city": highest["city"],
+                "highest_price": highest["price"],
+                "lowest_city": lowest["city"],
+                "lowest_price": lowest["price"],
+                "average_price": round(
+                    sum(x["price"] for x in diesel_prices)
+                    / len(diesel_prices),
+                    2
+                )
+            }
+
+        # ---------------------------------------------
+        # 9. SUMMARY STATISTICS
+        # ---------------------------------------------
+
+        india_statistics = {
+
+            "total_cities": len(set(
+                item["market"] for item in prices
+            )),
+
+            "total_price_records": len(valid_history),
+
+            "total_petrol_records": sum(
+                1 for item in valid_history
+                if item["product_name"] == "Petrol"
+            ),
+
+            "total_diesel_records": sum(
+                1 for item in valid_history
+                if item["product_name"] == "Diesel"
+            ),
+
+            "latest_update": max(
+                item["recorded_date"]
+                for item in valid_history
             )
-
-            if item["product_name"] == "Petrol":
-
-                petrol_dates.append(formatted_date)
-                petrol_prices.append(price)
-
-            elif item["product_name"] == "Diesel":
-
-                diesel_dates.append(formatted_date)
-                diesel_prices.append(price)
+        }
 
         # ---------------------------------------------
-        # 5. RENDER INDIAN MARKET
+        # 10. RENDER TEMPLATE
         # ---------------------------------------------
 
+    
         return render_template(
             "prices.html",
             prices=prices,
-            petrol_dates=petrol_dates,
-            petrol_prices=petrol_prices,
-            diesel_dates=diesel_dates,
-            diesel_prices=diesel_prices
-        )
+            chart_labels=chart_labels,
+            city_chart_data=city_chart_data,
+            petrol_statistics=petrol_statistics,
+            diesel_statistics=diesel_statistics,
+            india_statistics=india_statistics,
 
-    except Exception:
+            # City-wise comparison chart data
+            petrol_comparison=petrol_prices,
+            diesel_comparison=diesel_prices
+        )
+    except Exception as e:
 
         app.logger.exception("Indian market error")
 
-        flash(
-            "Unable to load Indian market prices.",
-            "danger"
+        return f"India Market Error: {repr(e)}", 500
+
+    finally:
+
+        if cursor:
+            cursor.close()
+
+        if connection:
+            try:
+                connection.close()
+            except Exception:
+                pass
+
+# =====================================================
+# INDIAN MARKET - EXPORT HISTORICAL DATA TO CSV
+# =====================================================
+
+@app.route("/export-india-market")
+def export_india_market():
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+
+        if connection is None:
+            return "Database connection failed.", 500
+
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT
+                id,
+                product_name,
+                market,
+                price,
+                currency,
+                unit,
+                source,
+                recorded_date,
+                data_type
+            FROM price_history
+            WHERE market IN ('Delhi', 'Mumbai', 'Chennai', 'Kolkata')
+              AND product_name IN ('Petrol', 'Diesel')
+              AND source = 'PPAC via India Petroleum API'
+              AND recorded_date IS NOT NULL
+            ORDER BY recorded_date ASC, id ASC
+        """)
+
+        records = cursor.fetchall()
+
+        if not records:
+            return "No Indian market records available to export.", 404
+
+        # Create CSV in memory
+        output = io.StringIO()
+        writer = csv.writer(output)
+
+        # CSV heading
+        writer.writerow([
+            "ID",
+            "Fuel",
+            "City",
+            "Price",
+            "Currency",
+            "Unit",
+            "Source",
+            "Recorded Date",
+            "Data Type"
+        ])
+
+        # Add historical records
+        for item in records:
+
+            try:
+                price = float(item["price"])
+
+                if not math.isfinite(price) or price <= 0:
+                    continue
+
+                recorded_date = item["recorded_date"]
+
+                writer.writerow([
+                    item["id"],
+                    item["product_name"],
+                    item["market"],
+                    f"{price:.2f}",
+                    item["currency"] or "INR",
+                    item["unit"] or "litre",
+                    item["source"] or "",
+                    recorded_date.strftime("%d-%m-%Y"),
+                    item["data_type"] or ""
+                ])
+
+            except (TypeError, ValueError, AttributeError):
+                continue
+
+        # Prepare downloadable CSV
+        csv_data = output.getvalue()
+        output.close()
+
+        response = Response(
+            csv_data,
+            mimetype="text/csv; charset=utf-8"
         )
 
-        return redirect(url_for("home"))
+        response.headers["Content-Disposition"] = (
+            "attachment; filename=PetroVision_India_Market.csv"
+        )
+
+        return response
+
+    except Exception as e:
+
+        app.logger.exception("Indian market CSV export error")
+
+        return f"CSV Export Error: {repr(e)}", 500
 
     finally:
 
@@ -1753,16 +3050,17 @@ def india_market():
 
         if connection and connection.is_connected():
             connection.close()
-
-
 # =====================================================
 # GLOBAL MARKET - SECURE API INTEGRATION
 # =====================================================
+
 
 @app.route("/global-market")
 def global_market():
 
     import math
+    import requests
+
     from datetime import date, datetime
 
     connection = None
@@ -1852,7 +3150,7 @@ def global_market():
                 )
             )
 
-            ORDER BY p.recorded_date DESC
+            ORDER BY p.recorded_date DESC, p.id DESC
         """)
 
         prices = cursor.fetchall()
@@ -1869,9 +3167,7 @@ def global_market():
 
                 response = requests.get(
                     api_url,
-                    params={
-                        "api_key": EIA_API_KEY
-                    },
+                    params={"api_key": EIA_API_KEY},
                     timeout=15
                 )
 
@@ -1894,12 +3190,16 @@ def global_market():
 
                         wti_price = float(raw_price)
 
-                        # Validate API price
                         if not math.isfinite(wti_price) or wti_price < 0:
-                            raise ValueError("Invalid WTI price received.")
+                            raise ValueError("Invalid WTI price.")
 
-                        # Validate API date
-                        wti_date = date.fromisoformat(raw_date)
+                        if isinstance(raw_date, date):
+                            wti_date = raw_date
+
+                        else:
+                            wti_date = date.fromisoformat(
+                                str(raw_date)[:10]
+                            )
 
                         live_wti = {
                             "name": "WTI Crude Oil",
@@ -1913,7 +3213,6 @@ def global_market():
                             "price_change": "—"
                         }
 
-                        # Replace database WTI display with live price.
                         prices = [
                             item for item in prices
                             if item["name"] != "WTI Crude Oil"
@@ -1921,21 +3220,10 @@ def global_market():
 
                         prices.insert(0, live_wti)
 
-            except (
-                requests.exceptions.RequestException,
-                ValueError,
-                TypeError,
-                KeyError
-            ):
-
-                app.logger.exception(
-                    "Unable to retrieve or validate live WTI price."
-                )
-
             except Exception:
 
                 app.logger.exception(
-                    "Unexpected EIA API response error."
+                    "Unable to retrieve live WTI price from EIA."
                 )
 
         else:
@@ -1988,13 +3276,42 @@ def global_market():
         history = cursor.fetchall()
 
         # =============================================
-        # 5. HISTORICAL DATA SUMMARY
+        # 5. VALIDATE HISTORICAL RECORDS
+        # =============================================
+
+        valid_history = []
+
+        for item in history:
+
+            try:
+
+                if item["recorded_date"] is None:
+                    continue
+
+                historical_price = float(item["price"])
+
+                if not math.isfinite(historical_price):
+                    continue
+
+                if historical_price < 0:
+                    continue
+
+                item["price"] = historical_price
+
+                valid_history.append(item)
+
+            except (ValueError, TypeError):
+                continue
+
+        history = valid_history
+
+        # =============================================
+        # 6. HISTORICAL DATA SUMMARY
         # =============================================
 
         history_dates = [
             item["recorded_date"]
             for item in history
-            if item["recorded_date"] is not None
         ]
 
         if history_dates:
@@ -2017,7 +3334,7 @@ def global_market():
             }
 
         # =============================================
-        # 6. PREPARE CHART DATA
+        # 7. PREPARE CHART DATA
         # =============================================
 
         wti_history = []
@@ -2028,24 +3345,18 @@ def global_market():
 
             recorded_date = item["recorded_date"]
 
-            if recorded_date is None:
-                continue
-
             point = {
                 "date": recorded_date.strftime("%d-%m-%Y"),
-                "price": float(item["price"])
+                "price": item["price"]
             }
 
             if item["product_name"] == "WTI Crude Oil":
-
                 wti_history.append(point)
 
             elif item["product_name"] == "Brent Crude Oil":
-
                 brent_history.append(point)
 
             elif item["product_name"] == "Dubai Crude Oil":
-
                 dubai_history.append(point)
 
         wti_dates = [item["date"] for item in wti_history]
@@ -2058,81 +3369,98 @@ def global_market():
         dubai_prices = [item["price"] for item in dubai_history]
 
         # =============================================
-        # 7. CALCULATE MARKET PRICE CHANGES
+        # 8. CALCULATE PRODUCT-WISE MARKET CHANGES
         # =============================================
+
+        market_products = {
+            "WTI Crude Oil": "EIA API",
+            "Brent Crude Oil": "EIA API",
+            "Dubai Crude Oil": "IMF via FRED",
+            "Naphtha": "Demo Data"
+        }
 
         market_changes = {}
 
-        market_products = [
-            "WTI Crude Oil",
-            "Brent Crude Oil",
-            "Dubai Crude Oil",
-            "Naphtha"
-        ]
+        for product, source in market_products.items():
 
-        for product in market_products:
+            if product == "Naphtha":
 
-            if product == "Dubai Crude Oil":
+                cursor.execute("""
+                    SELECT price, recorded_date
 
-                source = "IMF via FRED"
+                    FROM price_history
 
-            elif product in [
-                "WTI Crude Oil",
-                "Brent Crude Oil"
-            ]:
+                    WHERE product_name = %s
+                    AND market = 'Global'
+                    AND source = %s
 
-                source = "EIA API"
+                    ORDER BY recorded_date DESC, id DESC
+
+                    LIMIT 2
+                """, (product, source))
 
             else:
 
-                source = "Demo Data"
+                cursor.execute("""
+                    SELECT price, recorded_date
 
-            cursor.execute("""
-                SELECT price, recorded_date
+                    FROM price_history
 
-                FROM price_history
+                    WHERE product_name = %s
+                    AND market = 'Global'
+                    AND source = %s
+                    AND data_type = 'historical'
 
-                WHERE product_name = %s
-                AND market = %s
-                AND source = %s
+                    ORDER BY recorded_date DESC, id DESC
 
-                ORDER BY recorded_date DESC, id DESC
-
-                LIMIT 2
-            """, (product, "Global", source))
+                    LIMIT 2
+                """, (product, source))
 
             records = cursor.fetchall()
 
             if len(records) == 2:
 
-                latest_price = float(records[0]["price"])
-                previous_price = float(records[1]["price"])
+                try:
 
-                change = latest_price - previous_price
+                    latest_price = float(records[0]["price"])
+                    previous_price = float(records[1]["price"])
 
-                percentage = (
-                    (change / previous_price) * 100
-                    if previous_price != 0
-                    else 0
-                )
+                    if not (
+                        math.isfinite(latest_price)
+                        and math.isfinite(previous_price)
+                    ):
+                        raise ValueError("Invalid market price.")
 
-                if change > 0:
+                    change = latest_price - previous_price
 
-                    direction = "increasing"
+                    percentage = (
+                        (change / previous_price) * 100
+                        if previous_price != 0
+                        else 0
+                    )
 
-                elif change < 0:
+                    if change > 0:
+                        direction = "increasing"
 
-                    direction = "decreasing"
+                    elif change < 0:
+                        direction = "decreasing"
 
-                else:
+                    else:
+                        direction = "stable"
 
-                    direction = "stable"
+                    market_changes[product] = {
+                        "change": round(change, 2),
+                        "percentage": round(percentage, 2),
+                        "direction": direction
+                    }
 
-                market_changes[product] = {
-                    "change": round(change, 2),
-                    "percentage": round(percentage, 2),
-                    "direction": direction
-                }
+                except (ValueError, TypeError, ZeroDivisionError):
+
+                    market_changes[product] = {
+                        "change": None,
+                        "percentage": None,
+                        "direction": "unavailable"
+                    }
 
             else:
 
@@ -2143,7 +3471,7 @@ def global_market():
                 }
 
         # =============================================
-        # 8. MARKET SUMMARY
+        # 9. MARKET SUMMARY
         # =============================================
 
         market_summary = {
@@ -2159,53 +3487,57 @@ def global_market():
                 continue
 
             if change_data["direction"] == "increasing":
-
                 market_summary["increasing"] += 1
 
             elif change_data["direction"] == "decreasing":
-
                 market_summary["decreasing"] += 1
 
             elif change_data["direction"] == "stable":
-
                 market_summary["stable"] += 1
 
         # =============================================
-        # 9. GLOBAL PRICE STATISTICS
+        # 10. PRODUCT-WISE PRICE STATISTICS
         # =============================================
 
-        valid_prices = [
-            float(item["price"])
+        product_statistics = {}
 
-            for item in prices
+        product_history = {
+            "WTI Crude Oil": wti_prices,
+            "Brent Crude Oil": brent_prices,
+            "Dubai Crude Oil": dubai_prices
+        }
 
-            if item["price"] is not None
-            and math.isfinite(float(item["price"]))
-        ]
+        for product, values in product_history.items():
 
-        if valid_prices:
+            valid_values = [
+                float(value)
+                for value in values
+                if value is not None
+                and math.isfinite(float(value))
+            ]
 
-            global_statistics = {
-                "highest": round(max(valid_prices), 2),
-                "lowest": round(min(valid_prices), 2),
-                "average": round(
-                    sum(valid_prices) / len(valid_prices),
-                    2
-                ),
-                "total": len(valid_prices)
-            }
+            if valid_values:
 
-        else:
+                product_statistics[product] = {
+                    "highest": round(max(valid_values), 2),
+                    "lowest": round(min(valid_values), 2),
+                    "average": round(
+                        sum(valid_values) / len(valid_values), 2
+                    ),
+                    "total": len(valid_values)
+                }
 
-            global_statistics = {
-                "highest": 0,
-                "lowest": 0,
-                "average": 0,
-                "total": 0
-            }
+            else:
+
+                product_statistics[product] = {
+                    "highest": None,
+                    "lowest": None,
+                    "average": None,
+                    "total": 0
+                }
 
         # =============================================
-        # 10. RENDER GLOBAL MARKET PAGE
+        # 11. RENDER GLOBAL MARKET PAGE
         # =============================================
 
         return render_template(
@@ -2217,7 +3549,7 @@ def global_market():
 
             market_summary=market_summary,
 
-            global_statistics=global_statistics,
+            product_statistics=product_statistics,
 
             history_summary=history_summary,
 

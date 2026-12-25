@@ -1,913 +1,1800 @@
-// =====================================================
+
+// ============================================================
 // PETROVISION - COMPLETE JAVASCRIPT
-// =====================================================
-
-
-// =====================================================
-// 1. PRODUCT SEARCH, FILTERING AND SORTING
-// =====================================================
+// Dashboard, Products, India Market, Global Market and Sidebar
+// ============================================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    console.log("PetroVision JavaScript loaded");
+    // ========================================================
+    // COMMON HELPER FUNCTIONS
+    // ========================================================
 
-    const searchInput = document.getElementById("productSearch");
-    const categorySelect = document.getElementById("categoryFilter");
-    const sortSelect = document.getElementById("sortProducts");
-    const productList = document.getElementById("productList");
+    function parseJSON(value, fallback = []) {
+        try {
+            if (value === null || value === undefined || value === "") {
+                return fallback;
+            }
 
-    if (searchInput && categorySelect && sortSelect && productList) {
+            return JSON.parse(value);
+
+        } catch (error) {
+            console.error("JSON parsing error:", error);
+            return fallback;
+        }
+    }
+
+    function parseDate(value) {
+        if (!value) return null;
+
+        const parts = String(value).split("-");
+
+        if (parts.length === 3 && parts[0].length <= 2) {
+            const date = new Date(
+                Number(parts[2]),
+                Number(parts[1]) - 1,
+                Number(parts[0])
+            );
+
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatMonth(date) {
+        return date.toLocaleDateString("en-IN", {
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function getChartInstance(canvas) {
+        if (!canvas || typeof Chart === "undefined") {
+            return null;
+        }
+
+        return Chart.getChart(canvas);
+    }
+
+    function destroyChart(canvas) {
+        const existing = getChartInstance(canvas);
+
+        if (existing) {
+            existing.destroy();
+        }
+    }
+
+    function validPrice(value) {
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+            return null;
+        }
+
+        const price = Number(value);
+
+        return Number.isFinite(price) && price > 0
+            ? price
+            : null;
+    }
+
+
+    // ========================================================
+    // 1. PRODUCT SEARCH, CATEGORY FILTER AND SORTING
+    // ========================================================
+
+    const productSearch =
+        document.getElementById("productSearch");
+
+    const categoryFilter =
+        document.getElementById("categoryFilter");
+
+    const sortProducts =
+        document.getElementById("sortProducts");
+
+    const productList =
+        document.getElementById("productList");
+
+    function updateProducts() {
+
+        if (!productList) return;
 
         const cards = Array.from(
             productList.querySelectorAll(".product-card")
         );
 
-        // Create a no-results message
-        let noResults = document.getElementById("noSearchResults");
+        const searchText = productSearch
+            ? productSearch.value.trim().toLowerCase()
+            : "";
 
-        if (!noResults) {
-            noResults = document.createElement("div");
-            noResults.id = "noSearchResults";
-            noResults.className = "no-products";
-            noResults.innerHTML = `
-                <h3>No Matching Products Found</h3>
-                <p>Try another product name or category.</p>
-            `;
+        const selectedCategory = categoryFilter
+            ? categoryFilter.value
+            : "all";
 
-            noResults.style.display = "none";
-            productList.appendChild(noResults);
-        }
+        const sortValue = sortProducts
+            ? sortProducts.value
+            : "default";
 
-        function updateProducts() {
+        let visibleCount = 0;
 
-            console.log("Product filter function is running");
+        cards.forEach(function (card) {
 
-            const searchText = searchInput.value
-                .toLowerCase()
-                .trim();
+            const name = (
+                card.dataset.name ||
+                card.textContent ||
+                ""
+            ).toLowerCase();
 
-            const selectedCategory = categorySelect.value
-                .toLowerCase()
-                .trim();
+            const category = card.dataset.category || "";
 
-            let visibleCount = 0;
+            const matchesSearch =
+                name.includes(searchText);
 
-            // Filter products
-            cards.forEach(function (card) {
+            const matchesCategory =
+                selectedCategory === "all" ||
+                category.toLowerCase() ===
+                selectedCategory.toLowerCase();
 
-                const name = (card.dataset.name || "")
-                    .toLowerCase()
-                    .trim();
+            const visible =
+                matchesSearch && matchesCategory;
 
-                const category = (card.dataset.category || "")
-                    .toLowerCase()
-                    .trim();
+            card.style.display = visible ? "" : "none";
 
-                const matchesName = name.includes(searchText);
+            if (visible) {
+                visibleCount++;
+            }
+        });
 
-                const matchesCategory =
-                    selectedCategory === "" ||
-                    selectedCategory === "all" ||
-                    category === selectedCategory;
+        if (sortValue === "az" || sortValue === "za") {
 
-                const isVisible = matchesName && matchesCategory;
-
-                card.style.display = isVisible ? "" : "none";
-
-                if (isVisible) {
-                    visibleCount++;
-                }
-
-            });
-
-            // Sort products
             cards.sort(function (a, b) {
 
-                const nameA = (a.dataset.name || "").toLowerCase();
-                const nameB = (b.dataset.name || "").toLowerCase();
+                const nameA =
+                    (a.dataset.name || "").toLowerCase();
 
-                if (sortSelect.value === "za") {
-                    return nameB.localeCompare(nameA);
-                }
+                const nameB =
+                    (b.dataset.name || "").toLowerCase();
 
-                return nameA.localeCompare(nameB);
-
+                return sortValue === "az"
+                    ? nameA.localeCompare(nameB)
+                    : nameB.localeCompare(nameA);
             });
 
-            // Reorder cards without removing their event handlers
             cards.forEach(function (card) {
                 productList.appendChild(card);
             });
-
-            // Display no-results message
-            noResults.style.display =
-                visibleCount === 0 ? "block" : "none";
-
-            console.log("Visible products:", visibleCount);
-
         }
 
-        // Event listeners
-        searchInput.addEventListener("input", updateProducts);
+        let noResults =
+            document.getElementById("noProductsFound");
 
-        categorySelect.addEventListener("change", updateProducts);
+        if (!noResults) {
 
-        sortSelect.addEventListener("change", updateProducts);
+            noResults = document.createElement("p");
 
-        // Initial setup
+            noResults.id = "noProductsFound";
+
+            noResults.textContent =
+                "No matching products found.";
+
+            noResults.style.textAlign = "center";
+            noResults.style.padding = "25px";
+            noResults.style.display = "none";
+
+            productList.parentElement.appendChild(noResults);
+        }
+
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    if (productSearch) {
+        productSearch.addEventListener("input", updateProducts);
+    }
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", updateProducts);
+    }
+
+    if (sortProducts) {
+        sortProducts.addEventListener("change", updateProducts);
+    }
+
+    if (productList) {
         updateProducts();
-
-        console.log("Product filter initialized successfully");
-
-    } else {
-
-        console.log("Product filter elements not found on this page");
-
     }
 
-});
 
+    // ========================================================
+    // 2. DASHBOARD - BRENT AND WTI HISTORICAL PRICE CHART
+    // ========================================================
 
-// =====================================================
-// 2. DASHBOARD PRICE CHART
-// =====================================================
+    const dashboardCanvas =
+        document.getElementById("priceChart");
 
-const priceCanvas = document.getElementById("priceChart");
+    if (dashboardCanvas) {
 
-if (priceCanvas && typeof Chart !== "undefined") {
+        if (typeof Chart === "undefined") {
 
-    const existingPriceChart = Chart.getChart(priceCanvas);
+            console.error("Chart.js is not loaded.");
 
-    if (existingPriceChart) {
-        existingPriceChart.destroy();
-    }
+        } else {
 
-    new Chart(priceCanvas, {
+            // Read chart data from HTML attributes.
 
-        type: "line",
+            const labels = parseJSON(
+                dashboardCanvas.getAttribute("data-labels"),
+                []
+            );
 
-        data: {
+            const brentPrices = parseJSON(
+                dashboardCanvas.getAttribute("data-brent-prices"),
+                []
+            );
 
-            labels: [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday"
-            ],
+            const wtiPrices = parseJSON(
+                dashboardCanvas.getAttribute("data-wti-prices"),
+                []
+            );
 
-            datasets: [{
+            // Backward compatibility with older HTML.
 
-                label: "Sample Petroleum Price",
+            const oldPrices = parseJSON(
+                dashboardCanvas.getAttribute("data-prices"),
+                []
+            );
 
-                data: [80, 85, 82, 90, 95],
+            const chartTitle =
+                dashboardCanvas.getAttribute("data-title") ||
+                "Crude Oil Price History";
 
-                borderWidth: 3,
+            const note =
+                document.getElementById("dashboardChartNote");
 
-                tension: 0,
+            console.log("DASHBOARD CHART DATA");
+            console.log("Labels:", labels);
+            console.log("Brent prices:", brentPrices);
+            console.log("WTI prices:", wtiPrices);
 
-                pointRadius: 4,
+            console.log(
+                "Brent records:",
+                brentPrices.length
+            );
 
-                pointHoverRadius: 4,
+            console.log(
+                "WTI records:",
+                wtiPrices.length
+            );
 
-                fill: false
+            // Benchmark selector.
 
-            }]
+            const benchmarkSelector =
+                document.getElementById("dashboardBenchmark");
 
-        },
+            // Date-range selector.
 
-        options: {
+            const priceDateFilter =
+                document.getElementById("priceDateFilter");
 
-            responsive: true,
+            // Create datasets.
 
-            maintainAspectRatio: false,
+            function createDashboardDataset(name, prices) {
 
-            animation: false,
+                return {
+                    label: name,
 
-            animations: {
+                    data: prices.map(validPrice),
 
-                colors: false,
-
-                x: false,
-
-                y: false
-
-            },
-
-            transitions: {
-
-                active: {
-
-                    animation: {
-                        duration: 0
-                    }
-
-                }
-
-            },
-
-            plugins: {
-
-                legend: {
-                    display: true
-                }
-
-            }
-
-        }
-
-    });
-
-    console.log("Dashboard price chart initialized successfully");
-
-}
-
-
-// =====================================================
-// 3. INDIA VS GLOBAL COMPARISON CHART
-// =====================================================
-
-const comparisonCanvas = document.getElementById("comparisonChart");
-
-if (comparisonCanvas && typeof Chart !== "undefined") {
-
-    const existingComparisonChart = Chart.getChart(comparisonCanvas);
-
-    if (existingComparisonChart) {
-        existingComparisonChart.destroy();
-    }
-
-    new Chart(comparisonCanvas, {
-
-        type: "bar",
-
-        data: {
-
-            labels: [
-                "Crude Oil",
-                "Diesel",
-                "Petrol"
-            ],
-
-            datasets: [
-
-                {
-                    label: "India (₹)",
-                    data: [6400, 90, 100]
-                },
-
-                {
-                    label: "Global converted (₹)",
-                    data: [6375, 85, 93.5]
-                }
-
-            ]
-
-        },
-
-        options: {
-            responsive: true
-        }
-
-    });
-
-}
-
-
-// =====================================================
-// 4. GLOBAL MARKET HISTORICAL PRICE TREND CHART
-// =====================================================
-
-const globalChartCanvas = document.getElementById("globalChart");
-
-const dateRangeFilter = document.getElementById("dateRange");
-
-const chartTypeFilter = document.getElementById("chartType");
-
-if (globalChartCanvas && typeof Chart !== "undefined") {
-
-    const existingGlobalChart = Chart.getChart(globalChartCanvas);
-
-    if (existingGlobalChart) {
-        existingGlobalChart.destroy();
-    }
-
-    // Read historical dates and prices safely
-    function readChartData(value) {
-
-        try {
-            return JSON.parse(value || "[]");
-        } catch (error) {
-            console.error("Invalid chart data:", error);
-            return [];
-        }
-
-    }
-
-    const wtiDates = readChartData(globalChartCanvas.dataset.wtiDates);
-    const brentDates = readChartData(globalChartCanvas.dataset.brentDates);
-    const dubaiDates = readChartData(globalChartCanvas.dataset.dubaiDates);
-
-    const wtiPrices = readChartData(globalChartCanvas.dataset.wti);
-    const brentPrices = readChartData(globalChartCanvas.dataset.brent);
-    const dubaiPrices = readChartData(globalChartCanvas.dataset.dubai);
-
-    // Convert date strings
-    function convertGlobalDate(date) {
-
-        const [day, month, year] = date.split("-").map(Number);
-
-        return new Date(year, month - 1, day);
-
-    }
-
-    // Find latest available market date
-    const allGlobalDates = [
-        ...wtiDates,
-        ...brentDates,
-        ...dubaiDates
-    ];
-
-    const latestGlobalDate = allGlobalDates.length
-
-        ? new Date(
-            Math.max(
-                ...allGlobalDates.map(date =>
-                    convertGlobalDate(date).getTime()
-                )
-            )
-        )
-
-        : new Date();
-function filterGlobalDates(dates, prices, range) {
-
-    if (range === "all") {
-        return { dates, prices };
-    }
-
-    const rangeDays = {
-        "1day": 1,
-        "7days": 7,
-        "30days": 30,
-        "6months": 180,
-        "1year": 365
-    };
-
-    const days = rangeDays[range];
-
-    if (!days) {
-        console.warn("Invalid date range:", range);
-        return { dates: [], prices: [] };
-    }
-
-    const cutoffDate = new Date(latestGlobalDate);
-    cutoffDate.setDate(cutoffDate.getDate() - days);
-
-    const filteredDates = [];
-    const filteredPrices = [];
-
-    dates.forEach(function (date, index) {
-
-        const recordedDate = convertGlobalDate(date);
-
-        if (
-            !isNaN(recordedDate.getTime()) &&
-            recordedDate >= cutoffDate &&
-            recordedDate <= latestGlobalDate
-        ) {
-            filteredDates.push(date);
-            filteredPrices.push(prices[index]);
-        }
-
-    });
-
-    return {
-        dates: filteredDates,
-        prices: filteredPrices
-    };
-
-}
-
-
-    // Prepare chart data
-    function prepareGlobalChartData(range) {
-
-        const filteredWTI = filterGlobalDates(
-            wtiDates, wtiPrices, range
-        );
-
-        const filteredBrent = filterGlobalDates(
-            brentDates, brentPrices, range
-        );
-
-        const filteredDubai = filterGlobalDates(
-            dubaiDates, dubaiPrices, range
-        );
-
-        const allDates = [
-
-            ...new Set([
-                ...filteredWTI.dates,
-                ...filteredBrent.dates,
-                ...filteredDubai.dates
-            ])
-
-        ].sort((a, b) =>
-            convertGlobalDate(a) - convertGlobalDate(b)
-        );
-
-        function matchPrices(filtered) {
-
-            const priceMap = {};
-
-            filtered.dates.forEach(function (date, index) {
-                priceMap[date] = filtered.prices[index];
-            });
-
-            return allDates.map(function (date) {
-
-                return priceMap[date] !== undefined
-                    ? priceMap[date]
-                    : null;
-
-            });
-
-        }
-
-        return {
-            dates: allDates,
-            wti: matchPrices(filteredWTI),
-            brent: matchPrices(filteredBrent),
-            dubai: matchPrices(filteredDubai)
-        };
-
-    }
-
-    const initialRange = dateRangeFilter
-        ? dateRangeFilter.value
-        : "all";
-
-    const initialData = prepareGlobalChartData(initialRange);
-
-    const initialChartType = chartTypeFilter
-        ? chartTypeFilter.value
-        : "line";
-
-    // Create Global Market Chart
-    const globalChart = new Chart(globalChartCanvas, {
-
-        type: initialChartType,
-
-        data: {
-
-            labels: initialData.dates,
-
-            datasets: [
-
-                {
-                    label: "WTI Crude Oil (USD/barrel)",
-                    data: initialData.wti,
-                    borderWidth: 2,
-                    tension: 0.3,
-                    spanGaps: false
-                },
-
-                {
-                    label: "Brent Crude Oil (USD/barrel)",
-                    data: initialData.brent,
-                    borderWidth: 2,
-                    tension: 0.3,
-                    spanGaps: false
-                },
-
-                {
-                    label: "Dubai Crude Oil (USD/barrel)",
-                    data: initialData.dubai,
-                    borderWidth: 2,
-                    tension: 0.3,
-                    spanGaps: false
-                }
-
-            ]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    display: true
-                },
-
-                title: {
-                    display: true,
-                    text: "Global Crude Oil Historical Price Trends"
-                }
-
-            },
-
-            scales: {
-
-                y: {
-                    title: {
-                        display: true,
-                        text: "Price (USD/barrel)"
-                    }
-                },
-
-                x: {
-                    title: {
-                        display: true,
-                        text: "Recorded Date"
-                    }
-                }
-
-            }
-
-        }
-
-    });
-
-    // Date range dropdown
-    if (dateRangeFilter) {
-
-        dateRangeFilter.addEventListener("change", function () {
-
-            const filteredData = prepareGlobalChartData(this.value);
-
-            globalChart.data.labels = filteredData.dates;
-
-            globalChart.data.datasets[0].data = filteredData.wti;
-
-            globalChart.data.datasets[1].data = filteredData.brent;
-
-            globalChart.data.datasets[2].data = filteredData.dubai;
-
-            globalChart.update();
-
-            console.log("Global Market date filter updated:", this.value);
-
-        });
-
-    }
-
-    // Chart type dropdown
-    if (chartTypeFilter) {
-
-        chartTypeFilter.addEventListener("change", function () {
-
-            if (["line", "bar"].includes(this.value)) {
-
-                globalChart.config.type = this.value;
-
-                globalChart.update();
-
-                console.log("Global Market chart type changed:", this.value);
-
-            }
-
-        });
-
-    }
-
-}
-
-
-// =====================================================
-// 5. INDIAN PETROLEUM HISTORICAL PRICE CHART
-// =====================================================
-
-const indiaCanvas = document.getElementById("indiaChart");
-
-if (indiaCanvas && typeof Chart !== "undefined") {
-
-    const existingIndiaChart = Chart.getChart(indiaCanvas);
-
-    if (existingIndiaChart) {
-        existingIndiaChart.destroy();
-    }
-
-    function readIndiaData(value) {
-
-        try {
-            return JSON.parse(value || "[]");
-        } catch (error) {
-            console.error("Invalid Indian market chart data:", error);
-            return [];
-        }
-
-    }
-
-    const petrolDates = readIndiaData(indiaCanvas.dataset.petrolDates);
-    const petrolPrices = readIndiaData(indiaCanvas.dataset.petrolPrices);
-
-    const dieselDates = readIndiaData(indiaCanvas.dataset.dieselDates);
-    const dieselPrices = readIndiaData(indiaCanvas.dataset.dieselPrices);
-
-    function convertIndiaDate(date) {
-
-        const [day, month, year] = date.split("-").map(Number);
-
-        return new Date(year, month - 1, day);
-
-    }
-
-    const indiaAllDates = [
-
-        ...new Set([
-            ...petrolDates,
-            ...dieselDates
-        ])
-
-    ].sort((a, b) =>
-        convertIndiaDate(a) - convertIndiaDate(b)
-    );
-
-    const petrolData = indiaAllDates.map(function (date) {
-
-        const index = petrolDates.indexOf(date);
-
-        return index !== -1 ? petrolPrices[index] : null;
-
-    });
-
-    const dieselData = indiaAllDates.map(function (date) {
-
-        const index = dieselDates.indexOf(date);
-
-        return index !== -1 ? dieselPrices[index] : null;
-
-    });
-
-    // Create Indian Market Chart
-    new Chart(indiaCanvas, {
-
-        type: "line",
-
-        data: {
-
-            labels: indiaAllDates,
-
-            datasets: [
-
-                {
-                    label: "Petrol (INR/litre)",
-                    data: petrolData,
                     borderWidth: 3,
-                    tension: 0.3,
-                    spanGaps: false
-                },
+                    tension: 0.35,
+                    fill: false,
+                    spanGaps: true,
 
-                {
-                    label: "Diesel (INR/litre)",
-                    data: dieselData,
-                    borderWidth: 3,
-                    tension: 0.3,
-                    spanGaps: false
-                }
+                    pointRadius: 3,
+                    pointHoverRadius: 7,
 
-            ]
+                    borderColor: name === "Brent"
+                        ? "#20c6c8"
+                        : "#f59e0b",
 
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                title: {
-                    display: true,
-                    text: "Indian Petrol and Diesel Price Trends"
-                },
-
-                legend: {
-                    display: true
-                }
-
-            },
-
-            scales: {
-
-                y: {
-                    title: {
-                        display: true,
-                        text: "Price (₹ per litre)"
-                    }
-                },
-
-                x: {
-                    title: {
-                        display: true,
-                        text: "Recorded Date"
-                    }
-                }
-
+                    backgroundColor: name === "Brent"
+                        ? "rgba(32, 198, 200, 0.12)"
+                        : "rgba(245, 158, 11, 0.12)"
+                };
             }
 
+
+            // Build dashboard chart.
+
+            function buildDashboardChart() {
+
+                // Destroy previous chart before rebuilding.
+
+                destroyChart(dashboardCanvas);
+
+                const selectedBenchmark =
+                    benchmarkSelector
+                        ? benchmarkSelector.value
+                        : "both";
+
+                const selectedRange =
+                    priceDateFilter
+                        ? priceDateFilter.value
+                        : "all";
+
+                // Determine which records should be displayed.
+
+                let startIndex = 0;
+
+                if (selectedRange !== "all") {
+
+                    const recordCount =
+                        Number(selectedRange);
+
+                    if (
+                        Number.isFinite(recordCount) &&
+                        recordCount > 0
+                    ) {
+
+                        startIndex = Math.max(
+                            0,
+                            labels.length - recordCount
+                        );
+                    }
+                }
+
+                // Filter labels and prices together.
+
+                const filteredLabels =
+                    labels.slice(startIndex);
+
+                const filteredBrentPrices =
+                    brentPrices.slice(startIndex);
+
+                const filteredWtiPrices =
+                    wtiPrices.slice(startIndex);
+
+                const filteredOldPrices =
+                    oldPrices.slice(startIndex);
+
+                const datasets = [];
+
+                // Brent dataset.
+
+                if (
+                    selectedBenchmark === "brent" ||
+                    selectedBenchmark === "both"
+                ) {
+
+                    if (brentPrices.length > 0) {
+
+                        datasets.push(
+                            createDashboardDataset(
+                                "Brent",
+                                filteredBrentPrices
+                            )
+                        );
+                    }
+                }
+
+                // WTI dataset.
+
+                if (
+                    selectedBenchmark === "wti" ||
+                    selectedBenchmark === "both"
+                ) {
+
+                    if (wtiPrices.length > 0) {
+
+                        datasets.push(
+                            createDashboardDataset(
+                                "WTI",
+                                filteredWtiPrices
+                            )
+                        );
+                    }
+                }
+
+                // Older single-price chart compatibility.
+
+                if (
+                    datasets.length === 0 &&
+                    oldPrices.length > 0 &&
+                    brentPrices.length === 0 &&
+                    wtiPrices.length === 0
+                ) {
+
+                    datasets.push(
+                        createDashboardDataset(
+                            chartTitle,
+                            filteredOldPrices
+                        )
+                    );
+                }
+
+                // Check whether chart has valid data.
+
+                const hasData = datasets.some(
+                    function (dataset) {
+
+                        return dataset.data.some(
+                            function (value) {
+                                return value !== null;
+                            }
+                        );
+                    }
+                );
+
+                if (!filteredLabels.length || !hasData) {
+
+                    if (note) {
+                        note.textContent =
+                            "No historical price records are available for this selection.";
+                    }
+
+                    console.warn(
+                        "Dashboard chart has no usable data."
+                    );
+
+                    return;
+                }
+
+                // Update information below chart.
+
+                if (note) {
+
+                    note.textContent =
+                        "Displaying " +
+                        filteredLabels.length +
+                        " historical records. " +
+                        "Brent and WTI prices are shown in USD per barrel.";
+                }
+
+                // Create chart.
+
+                try {
+
+                    new Chart(dashboardCanvas, {
+
+                        type: "line",
+
+                        data: {
+                            labels: filteredLabels,
+                            datasets: datasets
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            animation: false,
+
+                            interaction: {
+                                intersect: false,
+                                mode: "index"
+                            },
+
+                            plugins: {
+
+                                legend: {
+                                    display: true,
+                                    position: "top"
+                                },
+
+                                tooltip: {
+
+                                    callbacks: {
+
+                                        label: function (context) {
+
+                                            const value =
+                                                context.parsed.y;
+
+                                            if (
+                                                value === null ||
+                                                value === undefined
+                                            ) {
+
+                                                return (
+                                                    context.dataset.label +
+                                                    ": No record"
+                                                );
+                                            }
+
+                                            return (
+                                                context.dataset.label +
+                                                ": $" +
+                                                Number(value).toFixed(2)
+                                            );
+                                        }
+                                    }
+                                }
+                            },
+
+                            scales: {
+
+                                x: {
+
+                                    title: {
+                                        display: true,
+                                        text: "Recorded Date"
+                                    }
+                                },
+
+                                y: {
+
+                                    beginAtZero: false,
+
+                                    title: {
+                                        display: true,
+                                        text: "Price (USD per barrel)"
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    console.log(
+                        "Dashboard Brent/WTI chart initialized successfully."
+                    );
+
+                    console.log(
+                        "Selected date range:",
+                        selectedRange
+                    );
+
+                    console.log(
+                        "Selected benchmark:",
+                        selectedBenchmark
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Dashboard chart initialization failed:",
+                        error
+                    );
+                }
+            }
+
+
+            // Listen for benchmark selection.
+
+            if (benchmarkSelector) {
+
+                benchmarkSelector.addEventListener(
+                    "change",
+                    buildDashboardChart
+                );
+            }
+
+
+            // Listen for date-range selection.
+
+            if (priceDateFilter) {
+
+                priceDateFilter.addEventListener(
+                    "change",
+                    buildDashboardChart
+                );
+            }
+
+
+            // Initialize dashboard chart once.
+
+            buildDashboardChart();
         }
-
-    });
-
-}
-
-
-// =====================================================
-// 6. GLOBAL MARKET TABLE SEARCH
-// =====================================================
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const searchInput = document.getElementById("globalSearch");
-
-    const table = document.querySelector(".comparison-table");
-
-    if (!searchInput || !table) {
-        return;
     }
 
-    searchInput.addEventListener("input", function () {
 
-        const searchValue = this.value.toLowerCase().trim();
+    // ========================================================
+    // 3. INDIA VS GLOBAL COMPARISON CHART
+    // ========================================================
 
-        const rows = table.querySelectorAll("tbody tr");
+    const comparisonCanvas =
+        document.getElementById("comparisonChart");
 
-        rows.forEach(function (row) {
+    if (
+        comparisonCanvas &&
+        typeof Chart !== "undefined"
+    ) {
 
-            const rowText = row.textContent.toLowerCase();
+        destroyChart(comparisonCanvas);
 
-            row.style.display = rowText.includes(searchValue)
-                ? ""
-                : "none";
+        new Chart(comparisonCanvas, {
 
+            type: "bar",
+
+            data: {
+
+                labels: [
+                    "Crude Oil",
+                    "Diesel",
+                    "Petrol"
+                ],
+
+                datasets: [
+
+                    {
+                        label: "India",
+                        data: [85, 95, 102],
+                        borderWidth: 1
+                    },
+
+                    {
+                        label: "Global",
+                        data: [78, 82, 88],
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                animation: false,
+
+                plugins: {
+                    legend: {
+                        position: "top"
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
         });
-
-    });
-
-});
-
-
-// =====================================================
-// 7. GLOBAL MARKET TABLE CSV DOWNLOAD
-// =====================================================
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const downloadButton = document.getElementById("downloadGlobalCSV");
-
-    const table = document.querySelector(".comparison-table");
-
-    if (!downloadButton || !table) {
-        return;
     }
 
-    downloadButton.addEventListener("click", function () {
 
-        const rows = table.querySelectorAll("tr");
+    // ========================================================
+    // 4. GLOBAL MARKET HISTORICAL CHART
+    // ========================================================
 
-        const csvData = [];
+    const globalCanvas =
+        document.getElementById("globalChart");
 
-        rows.forEach(function (row) {
+    if (
+        globalCanvas &&
+        typeof Chart !== "undefined"
+    ) {
 
-            if (row.style.display === "none") {
+        const wtiDates = parseJSON(
+            globalCanvas.dataset.wtiDates,
+            []
+        );
+
+        const brentDates = parseJSON(
+            globalCanvas.dataset.brentDates,
+            []
+        );
+
+        const dubaiDates = parseJSON(
+            globalCanvas.dataset.dubaiDates,
+            []
+        );
+
+        const wtiPrices = parseJSON(
+            globalCanvas.dataset.wti,
+            []
+        );
+
+        const brentPrices = parseJSON(
+            globalCanvas.dataset.brent,
+            []
+        );
+
+        const dubaiPrices = parseJSON(
+            globalCanvas.dataset.dubai,
+            []
+        );
+
+        const dateRange =
+            document.getElementById("dateRange");
+
+        const chartType =
+            document.getElementById("chartType");
+
+
+        function buildGlobalChart() {
+
+            const allRecords = [];
+
+            function addRecords(dates, prices, name) {
+
+                dates.forEach(function (date, index) {
+
+                    const parsedDate = parseDate(date);
+
+                    const price = validPrice(prices[index]);
+
+                    if (parsedDate && price !== null) {
+
+                        allRecords.push({
+                            date: parsedDate,
+                            label: date,
+                            name: name,
+                            price: price
+                        });
+                    }
+                });
+            }
+
+            addRecords(wtiDates, wtiPrices, "WTI");
+
+            addRecords(brentDates, brentPrices, "Brent");
+
+            addRecords(dubaiDates, dubaiPrices, "Dubai");
+
+            if (allRecords.length === 0) {
+
+                console.warn(
+                    "No global market chart records found."
+                );
+
                 return;
             }
 
-            const cells = row.querySelectorAll("th, td");
+            allRecords.sort(
+                (a, b) => a.date - b.date
+            );
 
-            const rowData = Array.from(cells).map(function (cell) {
+            const uniqueDates = Array.from(
+                new Set(
+                    allRecords.map(record => record.label)
+                )
+            );
 
-                let text = cell.innerText.trim().replace(/\s+/g, " ");
+            const selectedRange =
+                dateRange ? dateRange.value : "all";
 
-                text = '"' + text.replace(/"/g, '""') + '"';
+            let filteredDates = uniqueDates;
 
-                return text;
+            if (selectedRange !== "all") {
 
+                const latestDate = Math.max(
+                    ...allRecords.map(
+                        record => record.date.getTime()
+                    )
+                );
+
+                const days = {
+                    "1day": 1,
+                    "7days": 7,
+                    "30days": 30,
+                    "6months": 183,
+                    "1year": 365
+                }[selectedRange];
+
+                if (days) {
+
+                    const startDate =
+                        latestDate -
+                        days * 24 * 60 * 60 * 1000;
+
+                    filteredDates = uniqueDates.filter(
+                        function (label) {
+
+                            const date = parseDate(label);
+
+                            return (
+                                date &&
+                                date.getTime() >= startDate
+                            );
+                        }
+                    );
+                }
+            }
+
+            const dateIndexes = new Map();
+
+            filteredDates.forEach(
+                function (date, index) {
+                    dateIndexes.set(date, index);
+                }
+            );
+
+            function createDataset(name, dates, prices) {
+
+                const values =
+                    new Array(filteredDates.length).fill(null);
+
+                dates.forEach(function (date, index) {
+
+                    const targetIndex =
+                        dateIndexes.get(date);
+
+                    const price =
+                        validPrice(prices[index]);
+
+                    if (
+                        targetIndex !== undefined &&
+                        price !== null
+                    ) {
+
+                        values[targetIndex] = price;
+                    }
+                });
+
+                return {
+                    label: name,
+                    data: values,
+                    spanGaps: true,
+                    tension: 0.3,
+                    borderWidth: 2
+                };
+            }
+
+            const selectedType =
+                chartType ? chartType.value : "line";
+
+            const datasets = [
+
+                createDataset(
+                    "WTI",
+                    wtiDates,
+                    wtiPrices
+                ),
+
+                createDataset(
+                    "Brent",
+                    brentDates,
+                    brentPrices
+                ),
+
+                createDataset(
+                    "Dubai",
+                    dubaiDates,
+                    dubaiPrices
+                )
+            ];
+
+            destroyChart(globalCanvas);
+
+            new Chart(globalCanvas, {
+
+                type: selectedType,
+
+                data: {
+                    labels: filteredDates,
+                    datasets: datasets
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+
+                    plugins: {
+                        legend: {
+                            position: "top"
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Date"
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: "Price"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (dateRange) {
+            dateRange.addEventListener(
+                "change",
+                buildGlobalChart
+            );
+        }
+
+        if (chartType) {
+            chartType.addEventListener(
+                "change",
+                buildGlobalChart
+            );
+        }
+
+        buildGlobalChart();
+    }
+
+
+    // ========================================================
+    // 5. INDIA MARKET HISTORICAL PRICE CHART
+    // ========================================================
+
+    const indiaCanvas =
+        document.getElementById("indiaChart");
+
+    if (
+        indiaCanvas &&
+        typeof Chart !== "undefined"
+    ) {
+
+        const indiaLabels = parseJSON(
+            indiaCanvas.dataset.labels,
+            []
+        );
+
+        const cityChartData = parseJSON(
+            indiaCanvas.dataset.cityData,
+            {}
+        );
+
+        const cityFilter =
+            document.getElementById("cityFilter");
+
+        const fuelFilter =
+            document.getElementById("fuelFilter");
+
+        const dateFilter =
+            document.getElementById("dateFilter");
+
+        const lineChartBtn =
+            document.getElementById("lineChartBtn");
+
+        const barChartBtn =
+            document.getElementById("barChartBtn");
+
+        let indiaChartType = "line";
+
+
+        function normalizeCityData(fuel) {
+
+            const fuelData =
+                cityChartData[fuel] || {};
+
+            if (Array.isArray(fuelData)) {
+
+                const result = {};
+
+                fuelData.forEach(function (item) {
+
+                    if (!item || !item.city) return;
+
+                    result[item.city] =
+                        item.prices ||
+                        item.values ||
+                        item.data ||
+                        [];
+                });
+
+                return result;
+            }
+
+            return fuelData;
+        }
+
+
+        function getDateIndexes() {
+
+            const selectedRange =
+                dateFilter ? dateFilter.value : "all";
+
+            if (selectedRange === "all") {
+
+                return indiaLabels.map(
+                    (label, index) => index
+                );
+            }
+
+            const days = Number(selectedRange);
+
+            if (
+                !Number.isFinite(days) ||
+                days <= 0
+            ) {
+
+                return indiaLabels.map(
+                    (label, index) => index
+                );
+            }
+
+            const parsedDates =
+                indiaLabels.map(parseDate);
+
+            const validDates =
+                parsedDates.filter(Boolean);
+
+            if (validDates.length === 0) {
+
+                return indiaLabels.map(
+                    (label, index) => index
+                );
+            }
+
+            const latestDate = Math.max(
+                ...validDates.map(
+                    date => date.getTime()
+                )
+            );
+
+            const startDate =
+                latestDate -
+                days * 24 * 60 * 60 * 1000;
+
+            return parsedDates
+                .map(function (date, index) {
+
+                    return (
+                        date &&
+                        date.getTime() >= startDate
+                    )
+                        ? index
+                        : null;
+                })
+                .filter(index => index !== null);
+        }
+
+
+        function getMonthlyAverage(labels, values) {
+
+            const monthly = {};
+
+            labels.forEach(function (label, index) {
+
+                const date = parseDate(label);
+
+                const price = validPrice(values[index]);
+
+                if (!date || price === null) return;
+
+                const key =
+                    date.getFullYear() +
+                    "-" +
+                    String(
+                        date.getMonth() + 1
+                    ).padStart(2, "0");
+
+                if (!monthly[key]) {
+
+                    monthly[key] = {
+                        total: 0,
+                        count: 0,
+                        date: date
+                    };
+                }
+
+                monthly[key].total += price;
+
+                monthly[key].count++;
             });
 
-            csvData.push(rowData.join(","));
+            const sortedKeys =
+                Object.keys(monthly).sort();
 
+            return {
+
+                labels: sortedKeys.map(
+                    key => formatMonth(monthly[key].date)
+                ),
+
+                values: sortedKeys.map(
+                    key =>
+                        monthly[key].total /
+                        monthly[key].count
+                )
+            };
+        }
+
+
+        function getCityValues(cityData, city) {
+
+            const cityValues = cityData[city];
+
+            if (Array.isArray(cityValues)) {
+
+                return cityValues.map(
+                    function (item) {
+
+                        if (
+                            item &&
+                            typeof item === "object"
+                        ) {
+
+                            return validPrice(item.price);
+                        }
+
+                        return validPrice(item);
+                    }
+                );
+            }
+
+            return [];
+        }
+
+
+        function updateIndiaChart() {
+
+            const selectedCity =
+                cityFilter ? cityFilter.value : "all";
+
+            const selectedFuel =
+                fuelFilter
+                    ? fuelFilter.value.toLowerCase()
+                    : "all";
+
+            const dateIndexes = getDateIndexes();
+
+            const selectedLabels = dateIndexes.map(
+                index => indiaLabels[index]
+            );
+
+            const fuels =
+                selectedFuel === "all"
+                    ? ["petrol", "diesel"]
+                    : [selectedFuel];
+
+            const datasets = [];
+
+            fuels.forEach(function (fuel) {
+
+                const cityData =
+                    normalizeCityData(fuel);
+
+                Object.keys(cityData).forEach(
+                    function (city) {
+
+                        if (
+                            selectedCity !== "all" &&
+                            selectedCity !== city
+                        ) {
+                            return;
+                        }
+
+                        const allValues =
+                            getCityValues(cityData, city);
+
+                        const selectedValues =
+                            dateIndexes.map(
+                                index => allValues[index] ?? null
+                            );
+
+                        datasets.push({
+
+                            label:
+                                city +
+                                " " +
+                                fuel.charAt(0).toUpperCase() +
+                                fuel.slice(1),
+
+                            data: selectedValues,
+
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: false,
+                            pointRadius: 2
+                        });
+                    }
+                );
+            });
+
+            let finalLabels = selectedLabels;
+
+            if (
+                indiaChartType === "bar" &&
+                dateFilter &&
+                ["all", "180", "365"].includes(dateFilter.value)
+            ) {
+
+                const monthlyDatasets = [];
+
+                datasets.forEach(function (dataset) {
+
+                    const monthly = getMonthlyAverage(
+                        selectedLabels,
+                        dataset.data
+                    );
+
+                    monthlyDatasets.push({
+
+                        label: dataset.label,
+
+                        data: monthly.values,
+
+                        borderWidth: 1
+                    });
+
+                    finalLabels = monthly.labels;
+                });
+
+                datasets.length = 0;
+
+                datasets.push(...monthlyDatasets);
+            }
+
+            destroyChart(indiaCanvas);
+
+            new Chart(indiaCanvas, {
+
+                type: indiaChartType,
+
+                data: {
+                    labels: finalLabels,
+                    datasets: datasets
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+
+                    plugins: {
+
+                        legend: {
+                            position: "top"
+                        },
+
+                        tooltip: {
+                            enabled: true
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Recorded Date"
+                            }
+                        },
+
+                        y: {
+
+                            beginAtZero: false,
+
+                            title: {
+                                display: true,
+                                text: "Price (INR per litre)"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        if (cityFilter) {
+            cityFilter.addEventListener(
+                "change",
+                updateIndiaChart
+            );
+        }
+
+        if (fuelFilter) {
+            fuelFilter.addEventListener(
+                "change",
+                updateIndiaChart
+            );
+        }
+
+        if (dateFilter) {
+            dateFilter.addEventListener(
+                "change",
+                updateIndiaChart
+            );
+        }
+
+        if (lineChartBtn) {
+
+            lineChartBtn.addEventListener(
+                "click",
+                function () {
+
+                    indiaChartType = "line";
+
+                    updateIndiaChart();
+                }
+            );
+        }
+
+        if (barChartBtn) {
+
+            barChartBtn.addEventListener(
+                "click",
+                function () {
+
+                    indiaChartType = "bar";
+
+                    updateIndiaChart();
+                }
+            );
+        }
+
+        if (indiaLabels.length > 0) {
+            updateIndiaChart();
+        }
+    }
+
+
+    // ========================================================
+    // 6. PETROL AND DIESEL CITY COMPARISON CHARTS
+    // ========================================================
+
+    // These charts are initialized by prices.html.
+    // Do not initialize them again here.
+
+
+    // ========================================================
+    // 7. GLOBAL MARKET TABLE SEARCH
+    // ========================================================
+
+    const globalSearch =
+        document.getElementById("globalSearch");
+
+    if (globalSearch) {
+
+        globalSearch.addEventListener(
+            "input",
+            function () {
+
+                const searchText =
+                    globalSearch.value.trim().toLowerCase();
+
+                const tables =
+                    document.querySelectorAll(
+                        ".comparison-table"
+                    );
+
+                tables.forEach(function (table) {
+
+                    const rows =
+                        table.querySelectorAll("tbody tr");
+
+                    rows.forEach(function (row) {
+
+                        const text =
+                            row.textContent.toLowerCase();
+
+                        row.style.display =
+                            text.includes(searchText)
+                                ? ""
+                                : "none";
+                    });
+                });
+            }
+        );
+    }
+
+
+    // ========================================================
+    // 8. GLOBAL MARKET TABLE CSV EXPORT
+    // ========================================================
+
+    const downloadGlobalCSV =
+        document.getElementById("downloadGlobalCSV");
+
+    if (downloadGlobalCSV) {
+
+        downloadGlobalCSV.addEventListener(
+            "click",
+            function () {
+
+                const table =
+                    document.getElementById(
+                        "globalMarketTable"
+                    );
+
+                if (!table) {
+
+                    alert(
+                        "Global market table was not found."
+                    );
+
+                    return;
+                }
+
+                const rows = Array.from(
+                    table.querySelectorAll("tr")
+                );
+
+                const csv = rows.map(
+                    function (row) {
+
+                        const cells = Array.from(
+                            row.querySelectorAll("th, td")
+                        );
+
+                        return cells.map(
+                            function (cell) {
+
+                                const value =
+                                    cell.innerText
+                                        .replace(/"/g, '""')
+                                        .trim();
+
+                                return '"' + value + '"';
+                            }
+                        ).join(",");
+                    }
+                ).join("\n");
+
+                const blob = new Blob(
+                    [csv],
+                    {
+                        type: "text/csv;charset=utf-8;"
+                    }
+                );
+
+                const url =
+                    URL.createObjectURL(blob);
+
+                const link =
+                    document.createElement("a");
+
+                link.href = url;
+
+                link.download =
+                    "PetroVision_Global_Market.csv";
+
+                document.body.appendChild(link);
+
+                link.click();
+
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(url);
+            }
+        );
+    }
+
+
+    // ========================================================
+    // 9. RESPONSIVE SIDEBAR
+    // ========================================================
+
+    const sidebar =
+        document.getElementById("sidebar");
+
+    const sidebarToggle =
+        document.getElementById("sidebarToggle");
+
+    const sidebarOverlay =
+        document.getElementById("sidebarOverlay");
+
+
+    function openSidebar() {
+
+        if (!sidebar) return;
+
+        sidebar.classList.add("active");
+
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.add("active");
+        }
+
+        document.body.classList.add("sidebar-open");
+    }
+
+
+    function closeSidebar() {
+
+        if (!sidebar) return;
+
+        sidebar.classList.remove("active");
+
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.remove("active");
+        }
+
+        document.body.classList.remove("sidebar-open");
+    }
+
+
+    if (sidebarToggle) {
+
+        sidebarToggle.addEventListener(
+            "click",
+            function () {
+
+                if (
+                    sidebar &&
+                    sidebar.classList.contains("active")
+                ) {
+
+                    closeSidebar();
+
+                } else {
+
+                    openSidebar();
+                }
+            }
+        );
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener(
+            "click",
+            closeSidebar
+        );
+    }
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        }
+    );
+
+    if (sidebar) {
+
+        const sidebarLinks =
+            sidebar.querySelectorAll("a");
+
+        sidebarLinks.forEach(function (link) {
+
+            link.addEventListener(
+                "click",
+                function () {
+
+                    if (window.innerWidth <= 768) {
+                        closeSidebar();
+                    }
+                }
+            );
         });
+    }
 
-        const csvContent = "\uFEFF" + csvData.join("\n");
+    window.addEventListener(
+        "resize",
+        function () {
 
-        const blob = new Blob([csvContent], {
-            type: "text/csv;charset=utf-8;"
-        });
+            if (window.innerWidth > 768) {
+                closeSidebar();
+            }
+        }
+    );
 
-        const url = URL.createObjectURL(blob);
 
-        const link = document.createElement("a");
+    // ========================================================
+    // 10. ACTIVE SIDEBAR PAGE
+    // ========================================================
 
-        link.href = url;
+    const currentPage =
+        window.location.pathname;
 
-        link.download = "global_petroleum_prices.csv";
+    document.querySelectorAll("[data-page]").forEach(
+        function (item) {
 
-        document.body.appendChild(link);
+            const page =
+                item.getAttribute("data-page");
 
-        link.click();
+            if (
+                page &&
+                currentPage.includes(page)
+            ) {
 
-        document.body.removeChild(link);
+                item.classList.add("active");
 
-        URL.revokeObjectURL(url);
+            } else {
 
-    });
+                item.classList.remove("active");
+            }
+        }
+    );
+
+
+    // ========================================================
+    // PETROVISION JAVASCRIPT INITIALIZATION COMPLETE
+    // ========================================================
+
+    console.log(
+        "PetroVision JavaScript initialized successfully."
+    );
 
 });
-
-
-// =====================================================
-// END OF PETROVISION JAVASCRIPT
-// =====================================================
-/* =========================================
-   PHASE 37 - RESPONSIVE SIDEBAR
-========================================= */
+// =============================================
+// AUTOMATED MARKET TREND SUMMARY
+// =============================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const sidebar = document.getElementById("sidebar");
-    const toggleButton = document.getElementById("sidebarToggle");
-    const overlay = document.getElementById("sidebarOverlay");
+    const canvas = document.getElementById("priceChart");
 
-    if (!sidebar || !toggleButton || !overlay) {
+    if (!canvas) {
         return;
     }
 
-    function openSidebar() {
-        sidebar.classList.add("active");
-        overlay.classList.add("active");
-        toggleButton.setAttribute("aria-expanded", "true");
-        toggleButton.innerHTML = "✕";
+    const dateFilter = document.getElementById("dashboardDateRange");
+    const benchmarkFilter = document.getElementById("dashboardBenchmark");
+
+    const brentTrend = document.getElementById("brentTrendSummary");
+    const wtiTrend = document.getElementById("wtiTrendSummary");
+
+    const brentDetail = document.getElementById("brentSummaryDetail");
+    const wtiDetail = document.getElementById("wtiSummaryDetail");
+
+    const benchmarkSummary = document.getElementById("benchmarkSummary");
+    const benchmarkDetail = document.getElementById("benchmarkSummaryDetail");
+
+    const recordsSummary = document.getElementById("recordsSummary");
+    const recordsDetail = document.getElementById("recordsSummaryDetail");
+
+    function readChartData(attribute) {
+        try {
+            return JSON.parse(canvas.getAttribute(attribute) || "[]");
+        } catch (error) {
+            console.error("Dashboard summary data error:", error);
+            return [];
+        }
     }
 
-    function closeSidebar() {
-        sidebar.classList.remove("active");
-        overlay.classList.remove("active");
-        toggleButton.setAttribute("aria-expanded", "false");
-        toggleButton.innerHTML = "☰";
+    const labels = readChartData("data-labels");
+    const brentPrices = readChartData("data-brent-prices");
+    const wtiPrices = readChartData("data-wti-prices");
+
+    function getValidPrices(values) {
+        return values
+            .map((value, index) => ({
+                value: value,
+                index: index
+            }))
+            .filter(item =>
+                item.value !== null &&
+                item.value !== undefined &&
+                item.value !== "" &&
+                Number.isFinite(Number(item.value))
+            )
+            .map(item => ({
+                value: Number(item.value),
+                index: item.index
+            }));
     }
 
-    toggleButton.addEventListener("click", function () {
+    function formatPrice(value) {
+        return "$" + value.toFixed(2);
+    }
 
-        if (sidebar.classList.contains("active")) {
-            closeSidebar();
-        } else {
-            openSidebar();
+    function calculateTrend(values) {
+
+        const valid = getValidPrices(values);
+
+        if (valid.length < 2) {
+            return {
+                trend: "Insufficient data",
+                detail: "More historical records are required."
+            };
         }
 
-    });
+        const first = valid[0].value;
+        const last = valid[valid.length - 1].value;
 
-    overlay.addEventListener("click", closeSidebar);
+        const difference = last - first;
+        const percentage = first !== 0
+            ? (difference / first) * 100
+            : 0;
 
-    // Close sidebar after selecting a navigation link
-    sidebar.querySelectorAll("a").forEach(function (link) {
+        let trend = "Stable";
 
-        link.addEventListener("click", function () {
-            if (window.innerWidth <= 768) {
-                closeSidebar();
+        if (percentage > 0.1) {
+            trend = "Increasing";
+        } else if (percentage < -0.1) {
+            trend = "Decreasing";
+        }
+
+        return {
+            trend: trend,
+            detail:
+                "From " + formatPrice(first) +
+                " to " + formatPrice(last) +
+                " (" + (percentage > 0 ? "+" : "") +
+                percentage.toFixed(2) + "%)"
+        };
+    }
+
+    function updateSummary() {
+
+        const selectedRange = dateFilter?.value || "30";
+
+        let startIndex = 0;
+
+        if (selectedRange !== "all") {
+            const count = Number(selectedRange);
+
+            if (Number.isFinite(count) && count > 0) {
+                startIndex = Math.max(0, labels.length - count);
             }
-        });
-
-    });
-
-    // Close sidebar when pressing Escape
-    document.addEventListener("keydown", function (event) {
-
-        if (event.key === "Escape") {
-            closeSidebar();
         }
 
-    });
+        const selectedLabels = labels.slice(startIndex);
+        const selectedBrent = brentPrices.slice(startIndex);
+        const selectedWti = wtiPrices.slice(startIndex);
 
-    // Highlight current page
-    const currentPath = window.location.pathname;
+        const brent = calculateTrend(selectedBrent);
+        const wti = calculateTrend(selectedWti);
 
-    sidebar.querySelectorAll("[data-page]").forEach(function (link) {
+        brentTrend.textContent = brent.trend;
+        brentDetail.textContent = brent.detail;
 
-        const pagePath = link.getAttribute("data-page");
+        wtiTrend.textContent = wti.trend;
+        wtiDetail.textContent = wti.detail;
 
-        if (pagePath === currentPath) {
-            link.classList.add("active");
+        const validBrent = getValidPrices(selectedBrent);
+        const validWti = getValidPrices(selectedWti);
+
+        if (validBrent.length && validWti.length) {
+
+            const latestBrent = validBrent[validBrent.length - 1].value;
+            const latestWti = validWti[validWti.length - 1].value;
+
+            const difference = latestBrent - latestWti;
+
+            benchmarkSummary.textContent =
+                formatPrice(Math.abs(difference));
+
+            benchmarkDetail.textContent =
+                difference >= 0
+                    ? "Brent is higher than WTI."
+                    : "WTI is higher than Brent.";
+
         } else {
-            link.classList.remove("active");
+
+            benchmarkSummary.textContent = "Unavailable";
+            benchmarkDetail.textContent =
+                "Not enough matching price data.";
         }
 
-    });
+        recordsSummary.textContent = selectedLabels.length;
 
-    // Close sidebar when switching to desktop layout
-    window.addEventListener("resize", function () {
+        const firstDate = selectedLabels.length
+            ? selectedLabels[0]
+            : "N/A";
 
-        if (window.innerWidth > 768) {
-            closeSidebar();
-        }
+        const lastDate = selectedLabels.length
+            ? selectedLabels[selectedLabels.length - 1]
+            : "N/A";
 
-    });
+        recordsDetail.textContent =
+            "Period: " + firstDate + " to " + lastDate;
+    }
 
+    updateSummary();
+
+    dateFilter?.addEventListener("change", updateSummary);
+    benchmarkFilter?.addEventListener("change", updateSummary);
+
+    console.log("Dashboard market trend summary initialized.");
 });

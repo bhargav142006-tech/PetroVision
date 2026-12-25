@@ -20,26 +20,19 @@
             margin: 0;
         }
 
-        /* =================================
-           TOP NAVIGATION - MASTER DESIGN
-        ================================= */
-
         .top-navigation {
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
             padding: 15px 28px;
             background: var(--bg-card, #111e30);
             border-bottom: 1px solid var(--border-color);
             position: sticky;
             top: 0;
             z-index: 1000;
-        }
-
-        .nav-brand {
-            flex-shrink: 0;
         }
 
         .nav-brand h2 {
@@ -70,7 +63,6 @@
             border-radius: 7px;
             font-size: 12px;
             font-weight: 600;
-            transition: 0.2s ease;
             white-space: nowrap;
         }
 
@@ -84,25 +76,6 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            flex-shrink: 0;
-        }
-
-        .notification-link {
-            position: relative;
-        }
-
-        .notification-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 17px;
-            height: 17px;
-            padding: 0 4px;
-            margin-left: 3px;
-            border-radius: 20px;
-            background: #ef4444;
-            color: white;
-            font-size: 10px;
         }
 
         .user-avatar {
@@ -132,34 +105,20 @@
             cursor: pointer;
         }
 
-        .logout-btn:hover {
-            background: rgba(239, 68, 68, 0.18);
-        }
-
-        /* =================================
-           MAIN PAGE
-        ================================= */
-
         .main {
-            margin-left: 0 !important;
-            width: 100% !important;
+            width: 100%;
             min-height: 100vh;
         }
 
         .global-market-page {
-            padding: 28px;
-            min-width: 0;
             max-width: 1600px;
-            margin: auto;
+            width: 100%;
+            padding: 28px;
+            margin: 0 auto;
         }
 
         .process-topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
+            margin-bottom: 25px;
         }
 
         .dashboard-breadcrumb {
@@ -167,10 +126,6 @@
             font-size: 12px;
             letter-spacing: 1px;
         }
-
-        /* =================================
-           PAGE HEADINGS
-        ================================= */
 
         .page-label {
             color: var(--primary);
@@ -196,10 +151,6 @@
             max-width: 750px;
         }
 
-        /* =================================
-           INTRODUCTION
-        ================================= */
-
         .global-intro {
             display: flex;
             justify-content: space-between;
@@ -210,7 +161,6 @@
             background: linear-gradient(120deg, #111e30, #142c3c);
             border: 1px solid var(--border-color);
             border-radius: 18px;
-            overflow: hidden;
         }
 
         .global-intro-content {
@@ -231,13 +181,7 @@
 
         .global-intro-icon {
             font-size: 70px;
-            padding: 15px;
-            opacity: 0.9;
         }
-
-        /* =================================
-           SECTION DESIGN
-        ================================= */
 
         .market-section {
             margin-bottom: 40px;
@@ -259,40 +203,32 @@
             line-height: 1.7;
         }
 
-        /* =================================
-           SUMMARY CARDS
-        ================================= */
-
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 18px;
         }
 
-        .summary-card {
-            padding: 23px;
+        .summary-card,
+        .global-price-card,
+        .statistics-card,
+        .history-card,
+        .chart-card,
+        .table-card {
             min-width: 0;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 15px;
-            transition: 0.25s ease;
         }
 
-        .summary-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--primary);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        .summary-card {
+            padding: 23px;
         }
 
         .summary-card-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             margin-bottom: 17px;
-        }
-
-        .summary-icon {
-            font-size: 29px;
         }
 
         .summary-title {
@@ -301,12 +237,15 @@
             font-weight: 600;
         }
 
+        .summary-icon {
+            font-size: 26px;
+        }
+
         .summary-value {
             color: var(--text-main);
             font-size: 26px;
             font-weight: 700;
             margin: 8px 0;
-            overflow-wrap: anywhere;
         }
 
         .summary-description {
@@ -314,10 +253,6 @@
             font-size: 11px;
             line-height: 1.6;
         }
-
-        /* =================================
-           PRICE CARDS
-        ================================= */
 
         .global-price-grid {
             display: grid;
@@ -327,17 +262,6 @@
 
         .global-price-card {
             padding: 23px;
-            min-width: 0;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 15px;
-            transition: 0.25s ease;
-        }
-
-        .global-price-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--primary);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
         }
 
         .price-card-top {
@@ -414,18 +338,10 @@
             color: var(--text-muted);
             font-size: 11px;
             line-height: 1.6;
-            overflow-wrap: anywhere;
         }
-
-        /* =================================
-           CHART CARD
-        ================================= */
 
         .chart-card {
             padding: 24px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 15px;
         }
 
         .chart-controls {
@@ -444,10 +360,7 @@
         }
 
         .chart-control-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            margin-top: 7px;
         }
 
         .chart-controls select {
@@ -458,52 +371,55 @@
             border-radius: 8px;
             font: inherit;
             font-size: 12px;
-            outline: none;
         }
 
         .chart-container {
             position: relative;
             width: 100%;
             height: 350px;
-            min-width: 0;
         }
 
-        /* =================================
-           STATISTICS
-        ================================= */
+        /* PRODUCT-WISE STATISTICS */
 
         .statistics-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 18px;
         }
 
         .statistics-card {
-            padding: 20px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
+            padding: 22px;
         }
 
-        .statistics-card span {
-            display: block;
-            color: var(--text-muted);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            margin-bottom: 12px;
-        }
-
-        .statistics-card strong {
-            display: block;
+        .statistics-card h3 {
             color: var(--text-main);
-            font-size: 22px;
+            font-size: 17px;
+            margin: 0 0 20px;
+        }
+
+        .statistics-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .statistics-item:last-child {
+            border-bottom: none;
+        }
+
+        .statistics-item span {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .statistics-item strong {
+            color: var(--text-main);
+            font-size: 13px;
+            text-align: right;
             overflow-wrap: anywhere;
         }
-
-        /* =================================
-           HISTORY SUMMARY
-        ================================= */
 
         .history-summary {
             display: grid;
@@ -513,9 +429,6 @@
 
         .history-card {
             padding: 20px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
         }
 
         .history-card span {
@@ -528,18 +441,10 @@
         .history-card strong {
             color: var(--text-main);
             font-size: 17px;
-            overflow-wrap: anywhere;
         }
-
-        /* =================================
-           GLOBAL MARKET TABLE
-        ================================= */
 
         .table-card {
             padding: 22px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 15px;
             overflow: hidden;
         }
 
@@ -566,10 +471,6 @@
             font-size: 12px;
         }
 
-        .table-search:focus {
-            border-color: var(--primary);
-        }
-
         .export-btn {
             padding: 10px 15px;
             background: rgba(32, 198, 200, 0.10);
@@ -580,11 +481,6 @@
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.2s ease;
-        }
-
-        .export-btn:hover {
-            background: rgba(32, 198, 200, 0.18);
         }
 
         .table-responsive {
@@ -606,7 +502,6 @@
             border-bottom: 1px solid var(--border-color);
             font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
             white-space: nowrap;
         }
 
@@ -615,7 +510,6 @@
             color: var(--text-muted);
             border-bottom: 1px solid var(--border-color);
             font-size: 12px;
-            line-height: 1.6;
         }
 
         .global-market-table td strong {
@@ -649,10 +543,6 @@
             font-size: 13px;
         }
 
-        /* =================================
-           FOOTER
-        ================================= */
-
         .page-footer {
             margin-top: 45px;
             padding: 22px 0;
@@ -663,22 +553,10 @@
             line-height: 1.8;
         }
 
-        /* =================================
-           RESPONSIVE DESIGN
-        ================================= */
-
         @media (max-width: 1250px) {
             .top-navigation {
-                align-items: flex-start;
                 flex-direction: column;
-            }
-
-            .nav-links {
-                justify-content: flex-start;
-            }
-
-            .nav-account {
-                align-self: flex-end;
+                align-items: flex-start;
             }
 
             .summary-grid,
@@ -686,41 +564,22 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .global-price-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            .nav-account {
+                align-self: flex-end;
             }
         }
 
         @media (max-width: 768px) {
-            .top-navigation {
-                padding: 14px 18px;
-                gap: 12px;
-            }
-
-            .nav-links {
-                width: 100%;
-                gap: 4px;
-            }
-
-            .nav-links a {
-                font-size: 11px;
-                padding: 8px;
-            }
-
             .global-market-page {
                 padding: 18px;
             }
 
+            .global-price-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
             .global-intro {
                 padding: 23px;
-            }
-
-            .global-intro-icon {
-                font-size: 55px;
-            }
-
-            .market-page-header h1 {
-                font-size: 25px;
             }
 
             .chart-container {
@@ -743,28 +602,10 @@
             .global-intro {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 5px;
-            }
-
-            .global-intro-icon {
-                font-size: 45px;
-                padding: 0;
-            }
-
-            .global-intro h2 {
-                font-size: 21px;
             }
 
             .market-page-header h1 {
-                font-size: 22px;
-            }
-
-            .nav-account {
-                align-self: flex-start;
-            }
-
-            .dashboard-breadcrumb {
-                font-size: 10px;
+                font-size: 23px;
             }
 
             .chart-card,
@@ -777,8 +618,8 @@
             }
 
             .table-toolbar {
-                align-items: stretch;
                 flex-direction: column;
+                align-items: stretch;
             }
 
             .table-search {
@@ -790,9 +631,9 @@
 
 <body>
 
-<!-- =================================
-     HORIZONTAL NAVIGATION
-================================= -->
+<!-- =============================================
+     NAVIGATION
+============================================= -->
 
 <nav class="top-navigation">
 
@@ -804,15 +645,9 @@
     <div class="nav-links">
 
         <a href="{{ url_for('home') }}">⌂ Dashboard</a>
-
         <a href="{{ url_for('show_products') }}">▣ Products</a>
-
-        <a href="{{ url_for('product_comparison') }}">
-             ⇄ Product Comparison
-        </a>
-
+        <a href="{{ url_for('product_comparison') }}">⇄ Product Comparison</a>
         <a href="{{ url_for('manufacturing_process') }}">⚙ Manufacturing</a>
-
         <a href="{{ url_for('india_market') }}">◉ Indian Market</a>
 
         <a href="{{ url_for('global_market') }}" class="active">
@@ -820,19 +655,14 @@
         </a>
 
         <a href="{{ url_for('price_comparison') }}">⇄ Comparison</a>
-
         <a href="{{ url_for('market_analysis') }}">▤ Analysis</a>
-
         <a href="{{ url_for('prediction') }}">⌁ Prediction</a>
-
         <a href="{{ url_for('historical_reports') }}">▧ Reports</a>
 
-        <a href="{{ url_for('notifications') }}" class="notification-link">
+        <a href="{{ url_for('notifications') }}">
             🔔
             {% if unread_notification_count is defined and unread_notification_count > 0 %}
-                <span class="notification-badge">
-                    {{ unread_notification_count }}
-                </span>
+                <span>{{ unread_notification_count }}</span>
             {% endif %}
         </a>
 
@@ -869,9 +699,9 @@
 </nav>
 
 
-<!-- =================================
-     MAIN CONTENT
-================================= -->
+<!-- =============================================
+     MAIN PAGE
+============================================= -->
 
 <main class="main global-market-page">
 
@@ -880,7 +710,6 @@
             PETROVISION / GLOBAL MARKET
         </span>
     </div>
-
 
     <!-- PAGE HEADER -->
 
@@ -915,36 +744,31 @@
             <p>
                 Explore global petroleum market information, including
                 crude oil benchmarks, price changes and historical
-                market performance. Track important international
-                petroleum indicators in one place.
+                market performance.
             </p>
 
         </div>
 
-        <div class="global-intro-icon">
-            🌍
-        </div>
+        <div class="global-intro-icon">🌍</div>
 
     </section>
 
 
-    <!-- =================================
+    <!-- =============================================
          MARKET SUMMARY
-    ================================= -->
+    ============================================= -->
 
     <section class="market-section">
 
         <div class="section-heading">
 
-            <span class="page-label">
-                MARKET OVERVIEW
-            </span>
+            <span class="page-label">MARKET OVERVIEW</span>
 
             <h2>Global Market Summary</h2>
 
             <p>
-                Overview of available global petroleum price records
-                and their current market direction.
+                Overview of tracked petroleum products and their
+                recorded market direction.
             </p>
 
         </div>
@@ -954,7 +778,7 @@
             <div class="summary-card">
 
                 <div class="summary-card-top">
-                    <span class="summary-title">Total Records</span>
+                    <span class="summary-title">Tracked Products</span>
                     <span class="summary-icon">🌐</span>
                 </div>
 
@@ -963,7 +787,7 @@
                 </div>
 
                 <div class="summary-description">
-                    Available global market records
+                    Products with available latest prices
                 </div>
 
             </div>
@@ -980,7 +804,7 @@
                 </div>
 
                 <div class="summary-description">
-                    Products showing an upward movement
+                    Products showing upward movement
                 </div>
 
             </div>
@@ -997,7 +821,7 @@
                 </div>
 
                 <div class="summary-description">
-                    Products showing a downward movement
+                    Products showing downward movement
                 </div>
 
             </div>
@@ -1014,7 +838,7 @@
                 </div>
 
                 <div class="summary-description">
-                    Products with relatively stable prices
+                    Products with unchanged prices
                 </div>
 
             </div>
@@ -1024,23 +848,21 @@
     </section>
 
 
-    <!-- =================================
+    <!-- =============================================
          GLOBAL PRICE CARDS
-    ================================= -->
+    ============================================= -->
 
     <section class="market-section">
 
         <div class="section-heading">
 
-            <span class="page-label">
-                INTERNATIONAL PRICE TRACKING
-            </span>
+            <span class="page-label">INTERNATIONAL PRICE TRACKING</span>
 
             <h2>Global Petroleum Prices</h2>
 
             <p>
-                Review the available international petroleum
-                products and their recorded market prices.
+                Review available international petroleum products
+                and their latest recorded prices.
             </p>
 
         </div>
@@ -1049,7 +871,7 @@
 
             {% for item in prices %}
 
-                {% set change = market_changes.get(item.name) if market_changes is defined else none %}
+                {% set change = market_changes.get(item.name) %}
 
                 <div class="global-price-card">
 
@@ -1072,22 +894,26 @@
                         Per {{ item.unit|default('unit') }}
                     </div>
 
-                    {% if change %}
+                    {% if change and change.change is not none %}
 
-                        {% if change.direction == 'up' %}
+                        {% if change.direction == 'increasing' %}
+
                             <span class="price-change up">
-                                ↑ {{ change.percentage|default(0) }}%
+                                ↑ {{ change.percentage }}%
                             </span>
 
-                        {% elif change.direction == 'down' %}
+                        {% elif change.direction == 'decreasing' %}
+
                             <span class="price-change down">
-                                ↓ {{ change.percentage|default(0) }}%
+                                ↓ {{ change.percentage }}%
                             </span>
 
                         {% else %}
+
                             <span class="price-change stable">
-                                → {{ change.percentage|default(0) }}%
+                                → {{ change.percentage }}%
                             </span>
+
                         {% endif %}
 
                     {% else %}
@@ -1134,23 +960,21 @@
     </section>
 
 
-    <!-- =================================
+    <!-- =============================================
          GLOBAL PRICE CHART
-    ================================= -->
+    ============================================= -->
 
     <section class="market-section">
 
         <div class="section-heading">
 
-            <span class="page-label">
-                PRICE TREND ANALYSIS
-            </span>
+            <span class="page-label">PRICE TREND ANALYSIS</span>
 
             <h2>Global Crude Oil Price Trends</h2>
 
             <p>
-                Compare historical price movements for major
-                international crude oil benchmarks.
+                Compare historical price movements for WTI,
+                Brent and Dubai crude oil.
             </p>
 
         </div>
@@ -1163,10 +987,12 @@
                     <label for="chartType">Chart Type</label>
 
                     <div class="chart-control-group">
+
                         <select id="chartType">
                             <option value="line">Line Chart</option>
                             <option value="bar">Bar Chart</option>
                         </select>
+
                     </div>
                 </div>
 
@@ -1174,14 +1000,16 @@
                     <label for="dateRange">Date Range</label>
 
                     <div class="chart-control-group">
+
                         <select id="dateRange">
                             <option value="1day">1 Day</option>
                             <option value="7days">7 Days</option>
                             <option value="30days">30 Days</option>
                             <option value="6months">6 Months</option>
                             <option value="1year">1 Year</option>
-                            <option value="all">All Records</option>   
+                            <option value="all" selected>All Records</option>
                         </select>
+
                     </div>
                 </div>
 
@@ -1206,90 +1034,102 @@
     </section>
 
 
-    <!-- =================================
-         GLOBAL STATISTICS
-    ================================= -->
+    <!-- =============================================
+         PRODUCT-WISE STATISTICS
+    ============================================= -->
 
     <section class="market-section">
 
         <div class="section-heading">
 
-            <span class="page-label">
-                MARKET DATA INSIGHTS
-            </span>
+            <span class="page-label">MARKET DATA INSIGHTS</span>
 
             <h2>Global Price Statistics</h2>
 
             <p>
-                Summary of the available global petroleum price data.
+                Historical highest, lowest and average prices are
+                calculated separately for each crude oil benchmark.
             </p>
 
         </div>
 
         <div class="statistics-grid">
 
-            <div class="statistics-card">
+            {% for product in ['WTI Crude Oil', 'Brent Crude Oil', 'Dubai Crude Oil'] %}
 
-                <span>Highest Price</span>
+                {% set stats = product_statistics.get(product, {}) %}
 
-                <strong>
-                    {{ global_statistics.highest|default('N/A') }}
-                </strong>
+                <div class="statistics-card">
 
-            </div>
+                    <h3>{{ product }}</h3>
 
-            <div class="statistics-card">
+                    <div class="statistics-item">
+                        <span>Highest Price</span>
+                        <strong>
+                            {% if stats.highest is not none %}
+                                ${{ "%.2f"|format(stats.highest) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+                    </div>
 
-                <span>Lowest Price</span>
+                    <div class="statistics-item">
+                        <span>Lowest Price</span>
+                        <strong>
+                            {% if stats.lowest is not none %}
+                                ${{ "%.2f"|format(stats.lowest) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+                    </div>
 
-                <strong>
-                    {{ global_statistics.lowest|default('N/A') }}
-                </strong>
+                    <div class="statistics-item">
+                        <span>Average Price</span>
+                        <strong>
+                            {% if stats.average is not none %}
+                                ${{ "%.2f"|format(stats.average) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+                    </div>
 
-            </div>
+                    <div class="statistics-item">
+                        <span>Historical Records</span>
+                        <strong>{{ stats.total|default(0) }}</strong>
+                    </div>
 
-            <div class="statistics-card">
+                </div>
 
-                <span>Average Price</span>
-
-                <strong>
-                    {{ global_statistics.average|default('N/A') }}
-                </strong>
-
-            </div>
-
-            <div class="statistics-card">
-
-                <span>Total Records</span>
-
-                <strong>
-                    {{ global_statistics.total|default(0) }}
-                </strong>
-
-            </div>
+            {% endfor %}
 
         </div>
+
+        <p class="summary-description" style="margin-top:15px;">
+            Prices are displayed in USD per barrel. Statistics use
+            the available historical database records.
+        </p>
 
     </section>
 
 
-    <!-- =================================
+    <!-- =============================================
          HISTORICAL DATA SUMMARY
-    ================================= -->
+    ============================================= -->
 
     <section class="market-section">
 
         <div class="section-heading">
 
-            <span class="page-label">
-                HISTORICAL MARKET INFORMATION
-            </span>
+            <span class="page-label">HISTORICAL MARKET INFORMATION</span>
 
             <h2>Historical Data Overview</h2>
 
             <p>
-                Information about the date range and volume
-                of available global market records.
+                Date range and total number of historical
+                global crude oil records.
             </p>
 
         </div>
@@ -1331,17 +1171,15 @@
     </section>
 
 
-    <!-- =================================
-         GLOBAL MARKET DATA TABLE
-    ================================= -->
+    <!-- =============================================
+         GLOBAL MARKET TABLE
+    ============================================= -->
 
     <section class="market-section">
 
         <div class="section-heading">
 
-            <span class="page-label">
-                DETAILED MARKET RECORDS
-            </span>
+            <span class="page-label">DETAILED MARKET RECORDS</span>
 
             <h2>Global Market Data</h2>
 
@@ -1373,9 +1211,12 @@
 
             <div class="table-responsive">
 
-                <table class="global-market-table" id="globalMarketTable">
+                <table
+                    class="global-market-table"
+                    id="globalMarketTable">
 
                     <thead>
+
                         <tr>
                             <th>Product</th>
                             <th>Market</th>
@@ -1386,13 +1227,14 @@
                             <th>Source</th>
                             <th>Updated</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
 
                         {% for item in prices %}
 
-                            {% set change = market_changes.get(item.name) if market_changes is defined else none %}
+                            {% set change = market_changes.get(item.name) %}
 
                             <tr>
 
@@ -1404,9 +1246,7 @@
                                     {{ item.market|default('Global') }}
                                 </td>
 
-                                <td>
-                                    {{ item.price }}
-                                </td>
+                                <td>{{ item.price }}</td>
 
                                 <td>
                                     {{ item.currency|default('USD') }}
@@ -1418,24 +1258,24 @@
 
                                 <td>
 
-                                    {% if change %}
+                                    {% if change and change.change is not none %}
 
-                                        {% if change.direction == 'up' %}
+                                        {% if change.direction == 'increasing' %}
 
                                             <span class="table-direction up">
-                                                ↑ {{ change.percentage|default(0) }}%
+                                                ↑ {{ change.percentage }}%
                                             </span>
 
-                                        {% elif change.direction == 'down' %}
+                                        {% elif change.direction == 'decreasing' %}
 
                                             <span class="table-direction down">
-                                                ↓ {{ change.percentage|default(0) }}%
+                                                ↓ {{ change.percentage }}%
                                             </span>
 
                                         {% else %}
 
                                             <span class="table-direction stable">
-                                                → {{ change.percentage|default(0) }}%
+                                                → {{ change.percentage }}%
                                             </span>
 
                                         {% endif %}
@@ -1498,9 +1338,9 @@
 </main>
 
 
-<!-- =================================
-     JAVASCRIPT LIBRARIES
-================================= -->
+<!-- =============================================
+     JAVASCRIPT
+============================================= -->
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
