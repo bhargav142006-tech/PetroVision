@@ -928,10 +928,19 @@ def import_historical_data():
 # INCREMENTAL DAILY UPDATE VERSION
 # =====================================================
 
+
 def fetch_indian_fuel_prices():
 
     connection = None
     cursor = None
+
+    imported_count = 0
+    updated_count = 0
+    unchanged_count = 0
+    invalid_count = 0
+
+    new_records = []
+    updated_records = {}
 
     # ---------------------------------------------
     # API URLS
@@ -960,19 +969,10 @@ def fetch_indian_fuel_prices():
 
     fuels = ["petrol", "diesel"]
 
-    # ---------------------------------------------
-    # COUNTERS
-    # ---------------------------------------------
-
-    imported_count = 0
-    duplicate_count = 0
-    invalid_count = 0
-    new_records = []
-
     try:
 
         print("\n==========================================")
-        print("INDIAN MARKET - INCREMENTAL DATA IMPORT")
+        print("INDIAN MARKET - DATA IMPORT AND CORRECTION")
         print("==========================================")
 
         # ---------------------------------------------
@@ -1000,7 +1000,7 @@ def fetch_indian_fuel_prices():
             "%Y-%m-%d"
         ).date()
 
-        print(f"Latest API date: {latest_date}")
+        print("Latest API date:", latest_date)
 
         # ---------------------------------------------
         # 2. CONNECT TO DATABASE
@@ -1020,13 +1020,14 @@ def fetch_indian_fuel_prices():
         print("Database connected successfully.")
 
         # ---------------------------------------------
-        # 3. GET EXISTING INDIAN RECORDS
+        # 3. LOAD EXISTING RECORDS WITH PRICES
         # ---------------------------------------------
 
         cursor.execute("""
             SELECT
                 product_name,
                 market,
+                price,
                 recorded_date
             FROM price_history
             WHERE market IN (
@@ -1043,7 +1044,7 @@ def fetch_indian_fuel_prices():
             AND recorded_date IS NOT NULL
         """, (source_name,))
 
-        existing_records = set()
+        existing_records = {}
 
         for record in cursor.fetchall():
 
@@ -1052,21 +1053,32 @@ def fetch_indian_fuel_prices():
             if isinstance(existing_date, datetime):
                 existing_date = existing_date.date()
 
-            existing_records.add((
+            record_key = (
                 record["product_name"],
                 record["market"],
                 existing_date
-            ))
+            )
+
+            # Preserve the first existing value.
+            # If duplicate database rows exist, the
+            # correction query below updates all of them.
+
+            if record_key not in existing_records:
+
+                existing_records[record_key] = float(
+                    record["price"]
+                )
 
         print(
-            f"Existing Indian records: {len(existing_records)}"
+            "Existing Indian records:",
+            len(existing_records)
         )
 
         # ---------------------------------------------
         # 4. DETERMINE INCREMENTAL START DATE
         # ---------------------------------------------
 
-        start_date = datetime.strptime(
+        first_import_date = datetime.strptime(
             "2017-06-16",
             "%Y-%m-%d"
         ).date()
@@ -1074,19 +1086,18 @@ def fetch_indian_fuel_prices():
         if existing_records:
 
             latest_stored_date = max(
-                record[2]
-                for record in existing_records
+                key[2]
+                for key in existing_records
             )
 
-            # Recheck the previous 7 days to catch
-            # corrections to recently published data.
             current_date = max(
-                start_date,
+                first_import_date,
                 latest_stored_date - timedelta(days=7)
             )
 
             print(
-                f"Latest stored date: {latest_stored_date}"
+                "Latest stored date:",
+                latest_stored_date
             )
 
             print(
@@ -1095,8 +1106,7 @@ def fetch_indian_fuel_prices():
 
         else:
 
-            # First-time import: fetch complete history.
-            current_date = start_date
+            current_date = first_import_date
 
             print(
                 "No existing records found. "
@@ -1105,17 +1115,9 @@ def fetch_indian_fuel_prices():
 
         if current_date > latest_date:
 
-            print(
-                "\nDatabase is already up to date."
-            )
+            print("\nDatabase is already up to date.")
 
-            print(
-                f"Latest stored date: {current_date - timedelta(days=0)}"
-            )
-
-            print(
-                f"Latest API date: {latest_date}"
-            )
+            print("Latest API date:", latest_date)
 
             print(
                 "No historical API request required."
@@ -1124,16 +1126,20 @@ def fetch_indian_fuel_prices():
             return 0
 
         print(
-            f"\nIncremental import starts from: {current_date}"
+            "\nIncremental import starts from:",
+            current_date
         )
 
         print(
-            f"Incremental import ends at: {latest_date}"
+            "Incremental import ends at:",
+            latest_date
         )
 
         # ---------------------------------------------
-        # 5. FETCH HISTORY IN SMALL DATE RANGES
+        # 5. FETCH HISTORY IN DATE RANGES
         # ---------------------------------------------
+
+        processed_keys = set()
 
         while current_date <= latest_date:
 
@@ -1168,15 +1174,17 @@ def fetch_indian_fuel_prices():
 
             history = history_json.get("data", [])
 
-            print(
-                f"Dates received: {len(history)}"
-            )
+            print("Dates received:", len(history))
 
             # -----------------------------------------
             # 6. PROCESS EACH DATE
             # -----------------------------------------
 
             for day in history:
+
+                if not day.get("date"):
+                    invalid_count += 1
+                    continue
 
                 recorded_date = datetime.strptime(
                     day["date"],
@@ -1192,6 +1200,7 @@ def fetch_indian_fuel_prices():
                         price = fuel_prices.get(city_slug)
 
                         if price is None:
+
                             invalid_count += 1
                             continue
 
@@ -1220,42 +1229,67 @@ def fetch_indian_fuel_prices():
                             recorded_date
                         )
 
+                        # Avoid processing the same API
+                        # record more than once.
+
+                        if record_key in processed_keys:
+                            continue
+
+                        processed_keys.add(record_key)
+
                         # ---------------------------------
-                        # CHECK DUPLICATES
+                        # CHECK EXISTING RECORD
                         # ---------------------------------
 
                         if record_key in existing_records:
 
-                            duplicate_count += 1
-                            continue
+                            old_price = existing_records[
+                                record_key
+                            ]
 
-                        # ---------------------------------
-                        # PREPARE NEW RECORD
-                        # ---------------------------------
+                            # Check for a price correction.
 
-                        new_records.append((
-                            product_name,
-                            city_name,
-                            price,
-                            "INR",
-                            "litre",
-                            source_name,
-                            recorded_date,
-                            "historical"
-                        ))
+                            if abs(old_price - price) > 0.000001:
 
-                        # Prevent duplicates inside
-                        # the same API import.
-                        existing_records.add(record_key)
+                                updated_records[record_key] = (
+                                    price,
+                                    product_name,
+                                    city_name,
+                                    recorded_date
+                                )
 
-            # -----------------------------------------
-            # MOVE TO NEXT DATE RANGE
-            # -----------------------------------------
+                                # Keep the latest API value
+                                # in memory for duplicate checks.
+
+                                existing_records[record_key] = price
+
+                            else:
+
+                                unchanged_count += 1
+
+                        else:
+
+                            # ---------------------------------
+                            # PREPARE NEW RECORD
+                            # ---------------------------------
+
+                            new_records.append((
+                                product_name,
+                                city_name,
+                                price,
+                                "INR",
+                                "litre",
+                                source_name,
+                                recorded_date,
+                                "historical"
+                            ))
+
+                            existing_records[record_key] = price
 
             current_date = end_date + timedelta(days=1)
 
         # ---------------------------------------------
-        # 7. INSERT NEW DATABASE RECORDS
+        # 7. INSERT NEW RECORDS
         # ---------------------------------------------
 
         if new_records:
@@ -1279,60 +1313,110 @@ def fetch_indian_fuel_prices():
                 )
             """, new_records)
 
-            connection.commit()
-
             imported_count = len(new_records)
 
             print(
-                "Database records inserted successfully."
-            )
-
-        else:
-
-            print(
-                "\nNo new Indian records available."
+                "New records inserted:",
+                imported_count
             )
 
         # ---------------------------------------------
-        # 8. FINAL IMPORT SUMMARY
+        # 8. UPDATE REVISED HISTORICAL PRICES
+        # ---------------------------------------------
+
+        if updated_records:
+
+            print("\nCorrecting existing Indian prices...")
+
+            update_values = list(
+                updated_records.values()
+            )
+
+            cursor.executemany("""
+                UPDATE price_history
+                SET price = %s
+                WHERE product_name = %s
+                  AND market = %s
+                  AND recorded_date = %s
+                  AND source = %s
+            """, [
+                (
+                    price,
+                    product_name,
+                    city_name,
+                    recorded_date,
+                    source_name
+                )
+                for (
+                    price,
+                    product_name,
+                    city_name,
+                    recorded_date
+                ) in update_values
+            ])
+
+            updated_count = len(updated_records)
+
+            print(
+                "Existing records corrected:",
+                updated_count
+            )
+
+        # ---------------------------------------------
+        # 9. COMMIT DATABASE CHANGES
+        # ---------------------------------------------
+
+        connection.commit()
+
+        print("\nDatabase changes committed successfully.")
+
+        # ---------------------------------------------
+        # 10. FINAL SUMMARY
         # ---------------------------------------------
 
         print("\n==========================================")
         print("INDIAN MARKET IMPORT SUMMARY")
         print("==========================================")
 
+        print("Latest API date:", latest_date)
+
         print(
-            f"Latest API date: {latest_date}"
+            "New records imported:",
+            imported_count
         )
 
         print(
-            f"New records imported: {imported_count}"
+            "Existing records corrected:",
+            updated_count
         )
 
         print(
-            f"Duplicate records skipped: {duplicate_count}"
+            "Unchanged records skipped:",
+            unchanged_count
         )
 
         print(
-            f"Invalid or missing prices: {invalid_count}"
+            "Invalid or missing prices:",
+            invalid_count
         )
 
         print(
-            f"Total valid records processed: "
-            f"{imported_count + duplicate_count}"
+            "Total valid records processed:",
+            imported_count + updated_count + unchanged_count
         )
 
         print("==========================================")
 
         return imported_count
 
-    except Exception:
+    except Exception as error:
 
         if connection:
             connection.rollback()
 
         app.logger.exception(
-            "Indian petroleum import failed"
+            "Indian petroleum import failed: %s",
+            error
         )
 
         raise
@@ -1342,8 +1426,9 @@ def fetch_indian_fuel_prices():
         if cursor:
             cursor.close()
 
-        if connection:
+        if connection and connection.is_connected():
             connection.close()
+
 
 @app.route("/")
 @login_required
